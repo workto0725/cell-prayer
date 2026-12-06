@@ -240,7 +240,7 @@
     <header class="header">
       <div class="eyebrow" id="modeBadge">🙏 셀모임 · 소그룹 기도 나눔</div>
       <div class="group-title-row">
-        <h1 class="group-title" id="groupTitleText">우리 셀모임</h1>
+        <h1 class="group-title" id="groupTitleText">함께 기도</h1>
         <button type="button" class="icon-btn" id="editGroupTitleBtn">이름 수정</button>
         <button type="button" class="icon-btn" id="refreshBtn">새로고침</button>
         <button type="button" class="icon-btn danger" id="deleteGroupBtn" style="display:none;">모임 삭제</button>
@@ -431,7 +431,7 @@
             sbFetch('prayer_groups?select=*&order=created_at.asc'),
             sbFetch('prayers?select=*&order=updated_at.desc')
           ]);
-          groupsCache = gRows.length > 0 ? gRows : [{ id: DEFAULT_GROUP_ID, name: '우리 셀모임', created_at: new Date().toISOString() }];
+          groupsCache = gRows.length > 0 ? gRows : [{ id: DEFAULT_GROUP_ID, name: '함께 기도', created_at: new Date().toISOString() }];
           prayersCache = pRows.map(normalizePrayer);
         } else {
           const groups = [];
@@ -445,7 +445,7 @@
             } catch (e) {}
           }
           groups.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
-          groupsCache = groups.length > 0 ? groups : [{ id: DEFAULT_GROUP_ID, name: '우리 셀모임', createdAt: '2026-01-01T00:00:00Z', virtual: true }];
+          groupsCache = groups.length > 0 ? groups : [{ id: DEFAULT_GROUP_ID, name: '함께 기도', createdAt: '2026-01-01T00:00:00Z', virtual: true }];
           prayersCache = prayers;
         }
       }

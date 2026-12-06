@@ -39,7 +39,7 @@ create unique index if not exists pm_login_idx on public.prayer_members (provide
 
 -- 기본 모임 1개 생성
 insert into public.prayer_groups (id, name)
-values ('default', '우리 셀모임')
+values ('default', '함께 기도')
 on conflict (id) do nothing;
 
 -- 4) RLS: 모임·기도제목은 공개 링크(비로그인 셀원)도 읽고 쓰기 가능
