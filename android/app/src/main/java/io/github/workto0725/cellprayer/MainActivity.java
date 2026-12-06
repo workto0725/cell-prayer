@@ -1,0 +1,156 @@
+package io.github.workto0725.cellprayer;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+/**
+ * 모임별 기도제목 - 로컬 에셋(android_asset)을 그대로 띄우는 얇은 WebView 래퍼.
+ * 기도제목 데이터는 WebView의 localStorage에 저장되므로 domStorageEnabled가 꺼지면 안 됩니다.
+ */
+public class MainActivity extends Activity {
+    private static final String HOME = "file:///android_asset/index.html";
+    private static final String SITE_HOST = "workto0725.github.io";
+    private static final String SITE_PATH = "/cell-prayer/";
+
+    private WebView web;
+    private OnBackInvokedCallback systemBackCallback;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (Build.VERSION.SDK_INT >= 33) {
+            systemBackCallback = () -> handleAppBack();
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, systemBackCallback);
+        }
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+        int chrome = night ? Color.rgb(22, 23, 20) : Color.rgb(250, 247, 242);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(chrome);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, Math.max(safe.bottom, keyboard.bottom));
+            return WindowInsetsCompat.CONSUMED;
+        });
+        setContentView(root);
+        ViewCompat.requestApplyInsets(root);
+
+        web = new WebView(this);
+        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1f));
+        web.setBackgroundColor(chrome);
+
+        WebSettings st = web.getSettings();
+        st.setJavaScriptEnabled(true);
+        st.setDomStorageEnabled(true);          // localStorage(기도제목 저장) 필수
+        st.setDatabaseEnabled(true);
+        st.setAllowFileAccess(true);            // API 30+ 기본값이 false라서 명시
+        st.setAllowContentAccess(false);
+        st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        st.setSupportZoom(false);
+        st.setTextZoom(100);
+        st.setMediaPlaybackRequiresUserGesture(true);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+                if (scheme.equals("file") || scheme.equals("about") || scheme.equals("data")) return false;
+                if (scheme.equals("https") && SITE_HOST.equalsIgnoreCase(u.getHost())
+                        && u.getPath() != null && u.getPath().startsWith(SITE_PATH)) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, u));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "링크를 열지 못했어요", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+        });
+
+        if (state != null) {
+            web.restoreState(state);
+        } else {
+            web.loadUrl(HOME);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle b) {
+        web.saveState(b);
+        super.onSaveInstanceState(b);
+    }
+
+    @Override
+    public void onBackPressed() {
+        handleAppBack();
+    }
+
+    private void handleAppBack() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        Uri page = Uri.parse(web.getUrl() == null ? HOME : web.getUrl());
+        boolean homePage = "file".equals(page.getScheme()) && HOME.endsWith(
+            page.getPath() == null ? "/" : page.getPath());
+        if (!homePage && web.canGoBack()) {
+            web.goBack();
+            return;
+        }
+        // 열려 있는 입력창/패널이 있으면 먼저 닫고, 없으면 종료 확인.
+        web.evaluateJavascript("(function(){"
+            + "var panel=document.querySelector('#newPrayerPanel.open');"
+            + "if(panel){panel.classList.remove('open');return 'closed';}"
+            + "var g=document.querySelector('#newGroupPanel.open');"
+            + "if(g){g.classList.remove('open');return 'closed';}"
+            + "var s=document.querySelector('#sharePanel.open');"
+            + "if(s){s.classList.remove('open');return 'closed';}"
+            + "return 'exit';"
+            + "})()", result -> {
+            if ("\"exit\"".equals(result)) {
+                new AlertDialog.Builder(this)
+                    .setMessage("모임별 기도제목을 종료할까요?")
+                    .setNegativeButton("취소", (dialog, which) -> {})
+                    .setPositiveButton("종료", (dialog, which) -> finish())
+                    .show();
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33 && systemBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);
+            systemBackCallback = null;
+        }
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+}

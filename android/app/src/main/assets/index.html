@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#516b4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>모임별 기도제목</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f3eee5;
+      --border: #e5ddd0;
+      --text: #22241f;
+      --text-muted: #6c6b63;
+      --accent: #516b4a;
+      --accent-soft: #e9efe6;
+      --accent-ink: #ffffff;
+      --gold: #b07d32;
+      --gold-soft: #f8efdf;
+      --danger: #b5453b;
+      --danger-soft: #fbeceb;
+      --shadow: 0 2px 10px rgba(34, 36, 31, 0.05);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161714;
+        --surface: #20221d;
+        --surface-soft: #282b24;
+        --border: #33372e;
+        --text: #eceae3;
+        --text-muted: #9c9b91;
+        --accent: #7da073;
+        --accent-soft: #263123;
+        --accent-ink: #111410;
+        --gold: #d5a353;
+        --gold-soft: #31291b;
+        --danger: #e06c62;
+        --danger-soft: #37201e;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.55; overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 960px; margin: 0 auto;
+      padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .group-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-width: 0; }
+    .group-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 2px 0; }
+    .group-tabs::-webkit-scrollbar { display: none; }
+    .group-tab {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); border-radius: 12px; padding: 7px 13px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .group-tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .add-group-btn {
+      flex: 0 0 auto; border: 1px dashed var(--accent); background: var(--accent-soft);
+      color: var(--accent); border-radius: 12px; padding: 7px 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .header {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px 18px 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .group-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .group-title { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.02em; word-break: keep-all; }
+
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+      border-radius: 10px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .icon-btn.danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+    .stats-row {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-top: 12px;
+      border-top: 1px dashed var(--border); font-size: 13px; color: var(--text-muted);
+    }
+    .stat-item strong { color: var(--text); font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--accent); color: var(--accent-ink); border: none; border-radius: 12px;
+      padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-width: 140px;
+    }
+    .btn-secondary {
+      background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .title-edit-box { display: none; margin-top: 10px; gap: 8px; }
+    .title-edit-box.open { display: flex; }
+
+    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 6px; scrollbar-width: none; min-width: 0; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); border-radius: 999px; padding: 6px 13px;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); display: none;
+    }
+    .panel.open { display: block; }
+    .panel-title { font-size: 16px; font-weight: 700; margin: 0 0 12px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+
+    .input, .textarea, .select {
+      width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 11px; padding: 10px 12px; font-family: inherit; font-size: 14px; outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { min-height: 88px; resize: vertical; }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-pill {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .cat-pill.selected { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-sm {
+      border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text);
+    }
+    .btn-sm.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-sm.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .prayer-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .prayer-card.answered {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, var(--gold-soft) 0%, var(--surface) 48px);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .author-group { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .author-badge { font-weight: 700; font-size: 15px; }
+    .cat-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--text-muted); }
+    .answered-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+    .date-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .card-body { font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin: 0; }
+
+    .updates-list { border-left: 2px solid var(--border); padding-left: 11px; display: flex; flex-direction: column; gap: 8px; }
+    .update-item { background: var(--surface-soft); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+    .update-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
+    .update-text { white-space: pre-wrap; word-break: break-word; margin: 0; }
+    .mini-link-btn { background: none; border: none; padding: 2px 4px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; }
+
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+    .pray-btn {
+      border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .card-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .tool-btn {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+      border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tool-btn.active { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+
+    .inline-box { background: var(--surface-soft); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .inline-confirm {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--danger-soft); color: var(--danger); border-radius: 10px;
+      padding: 8px 10px; font-size: 12.5px; font-weight: 600; margin-top: 10px;
+    }
+
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 28px 18px; text-align: center; color: var(--text-muted);
+    }
+    .empty-state p { margin: 6px 0 14px; font-size: 14px; }
+
+    .share-preview {
+      width: 100%; min-height: 150px; border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); border-radius: 11px; padding: 10px 12px; font-family: inherit; font-size: 13px; line-height: 1.5;
+    }
+    .share-note { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; line-height: 1.5; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 50; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="group-bar-wrap">
+      <div class="group-tabs" id="groupTabs"></div>
+      <button type="button" class="add-group-btn" id="toggleNewGroupBtn">+ 새 모임</button>
+    </div>
+
+    <section class="panel" id="newGroupPanel" aria-label="새 모임 만들기">
+      <h2 class="panel-title">새 모임 추가</h2>
+      <div class="field" style="margin-bottom:0;">
+        <label for="newGroupNameInput">모임 이름</label>
+        <input type="text" class="input" id="newGroupNameInput" maxlength="30" placeholder="예: 청년부 3셀, 가족 기도방, 중보팀" />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-sm" id="cancelNewGroupBtn">닫기</button>
+        <button type="button" class="btn-sm primary" id="submitNewGroupBtn">만들기</button>
+      </div>
+    </section>
+
+    <header class="header">
+      <div class="eyebrow" id="modeBadge">🙏 셀모임 · 소그룹 기도 나눔</div>
+      <div class="group-title-row">
+        <h1 class="group-title" id="groupTitleText">우리 셀모임</h1>
+        <button type="button" class="icon-btn" id="editGroupTitleBtn">이름 수정</button>
+        <button type="button" class="icon-btn" id="refreshBtn">새로고침</button>
+        <button type="button" class="icon-btn danger" id="deleteGroupBtn" style="display:none;">모임 삭제</button>
+      </div>
+
+      <div class="title-edit-box" id="titleEditBox">
+        <input type="text" class="input" id="groupTitleInput" maxlength="30" placeholder="예: 3셀 목요모임" />
+        <button type="button" class="btn-sm primary" id="saveGroupTitleBtn">저장</button>
+        <button type="button" class="btn-sm" id="cancelGroupTitleBtn">취소</button>
+      </div>
+
+      <div class="inline-confirm" id="deleteGroupConfirm" style="display:none;">
+        <span>이 모임과 안의 기도제목을 모두 지울까요?</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm" id="cancelDeleteGroupBtn">취소</button>
+          <button type="button" class="btn-sm danger" id="confirmDeleteGroupBtn">삭제</button>
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow"></div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-primary" id="toggleNewFormBtn">+ 기도제목 올리기</button>
+        <button type="button" class="btn-secondary" id="copyLinkBtn">링크 공유</button>
+        <button type="button" class="btn-secondary" id="toggleShareBtn">텍스트 · 저장</button>
+      </div>
+    </header>
+
+    <section class="panel" id="newPrayerPanel" aria-label="새 기도제목 작성">
+      <h2 class="panel-title">새 기도제목 올리기</h2>
+      <div class="field">
+        <label for="newAuthorInput">이름 (닉네임)</label>
+        <input type="text" class="input" id="newAuthorInput" maxlength="20" placeholder="예: 진고, 민지, 3셀장" />
+      </div>
+      <div class="field">
+        <label>분류</label>
+        <div class="cat-pills" id="newCatPills"></div>
+      </div>
+      <div class="field">
+        <label for="newContentInput">기도제목</label>
+        <textarea class="textarea" id="newContentInput" maxlength="600" placeholder="함께 나누고 싶은 기도제목을 적어 주세요."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-sm" id="cancelNewBtn">닫기</button>
+        <button type="button" class="btn-sm primary" id="submitNewBtn">올리기</button>
+      </div>
+    </section>
+
+    <section class="panel" id="sharePanel" aria-label="기도제목 공유">
+      <h2 class="panel-title" id="sharePanelTitle">기도제목 함께 나누기</h2>
+      <textarea class="share-preview" id="sharePreviewText" readonly></textarea>
+      <div class="form-actions">
+        <a class="btn-sm" id="downloadTxtLink" download="모임_기도제목.txt" href="#" style="text-decoration:none;display:inline-flex;align-items:center;">텍스트 저장</a>
+        <button type="button" class="btn-sm primary" id="copyShareTextBtn">전체 복사</button>
+      </div>
+      <p class="share-note">
+        모바일 브라우저 메뉴에서 <strong>홈 화면에 추가</strong>를 누르면 앱처럼 바로 열어 쓰실 수 있어요.
+      </p>
+    </section>
+
+    <nav class="filter-bar" id="filterBar" aria-label="기도제목 필터"></nav>
+    <main class="cards-grid" id="cardsGrid"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      // 배포 시 Supabase URL과 Anon Key를 채워 넣으면 실시간 공유 DB로 동작합니다.
+      const SUPABASE_URL = '__SUPABASE_URL__';
+      const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY__';
+      const HAS_REMOTE = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.startsWith('__');
+
+      const GROUP_PREFIX = 'group_';
+      const ITEM_PREFIX = 'prayer_';
+      const DEFAULT_GROUP_ID = 'default';
+      const CATEGORIES = ['감사', '중보', '가정', '일·학업', '건강', '기타'];
+
+      const modeBadge = document.getElementById('modeBadge');
+      const groupTabs = document.getElementById('groupTabs');
+      const toggleNewGroupBtn = document.getElementById('toggleNewGroupBtn');
+      const newGroupPanel = document.getElementById('newGroupPanel');
+      const newGroupNameInput = document.getElementById('newGroupNameInput');
+      const cancelNewGroupBtn = document.getElementById('cancelNewGroupBtn');
+      const submitNewGroupBtn = document.getElementById('submitNewGroupBtn');
+
+      const groupTitleText = document.getElementById('groupTitleText');
+      const editGroupTitleBtn = document.getElementById('editGroupTitleBtn');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const deleteGroupBtn = document.getElementById('deleteGroupBtn');
+      const deleteGroupConfirm = document.getElementById('deleteGroupConfirm');
+      const cancelDeleteGroupBtn = document.getElementById('cancelDeleteGroupBtn');
+      const confirmDeleteGroupBtn = document.getElementById('confirmDeleteGroupBtn');
+      const titleEditBox = document.getElementById('titleEditBox');
+      const groupTitleInput = document.getElementById('groupTitleInput');
+      const saveGroupTitleBtn = document.getElementById('saveGroupTitleBtn');
+      const cancelGroupTitleBtn = document.getElementById('cancelGroupTitleBtn');
+      const statsRow = document.getElementById('statsRow');
+
+      const toggleNewFormBtn = document.getElementById('toggleNewFormBtn');
+      const newPrayerPanel = document.getElementById('newPrayerPanel');
+      const newAuthorInput = document.getElementById('newAuthorInput');
+      const newCatPills = document.getElementById('newCatPills');
+      const newContentInput = document.getElementById('newContentInput');
+      const cancelNewBtn = document.getElementById('cancelNewBtn');
+      const submitNewBtn = document.getElementById('submitNewBtn');
+
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const toggleShareBtn = document.getElementById('toggleShareBtn');
+      const sharePanel = document.getElementById('sharePanel');
+      const sharePanelTitle = document.getElementById('sharePanelTitle');
+      const sharePreviewText = document.getElementById('sharePreviewText');
+      const copyShareTextBtn = document.getElementById('copyShareTextBtn');
+      const downloadTxtLink = document.getElementById('downloadTxtLink');
+
+      const filterBar = document.getElementById('filterBar');
+      const cardsGrid = document.getElementById('cardsGrid');
+      const toastEl = document.getElementById('toast');
+
+      // APK(로컬 파일)로 열었을 때도 공유 링크가 웹 주소로 나가도록 합니다.
+      const SHARE_BASE_URL = location.protocol === 'file:'
+        ? 'https://workto0725.github.io/cell-prayer/'
+        : (location.origin + location.pathname);
+
+      const urlParams = new URLSearchParams(location.search);
+      let currentGroupId = urlParams.get('group') || localStorage.getItem('last_group_id') || DEFAULT_GROUP_ID;
+      let currentFilter = 'ALL';
+      let selectedNewCategory = '중보';
+      let activeCardMode = {};
+      let groupsCache = [];
+      let prayersCache = [];
+      let toastTimer = null;
+
+      modeBadge.textContent = HAS_REMOTE ? '🙏 실시간 공유 기도방' : '🙏 셀모임 · 소그룹 기도 나눔';
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function makeId() {
+        return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      async function sbFetch(path, options = {}) {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+          ...options,
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation',
+            ...(options.headers || {})
+          }
+        });
+        if (!res.ok) throw new Error('DB 요청 실패 (' + res.status + ')');
+        const text = await res.text();
+        return text ? JSON.parse(text) : [];
+      }
+
+      function normalizePrayer(r) {
+        return {
+          id: r.id,
+          groupId: r.group_id || r.groupId || DEFAULT_GROUP_ID,
+          author: r.author,
+          category: r.category || '중보',
+          content: r.content,
+          updates: Array.isArray(r.updates) ? r.updates : [],
+          answered: Boolean(r.answered),
+          prayCount: Number(r.pray_count ?? r.prayCount ?? 0),
+          createdAt: r.created_at || r.createdAt,
+          updatedAt: r.updated_at || r.updatedAt
+        };
+      }
+
+      async function loadAllData() {
+        if (HAS_REMOTE) {
+          const [gRows, pRows] = await Promise.all([
+            sbFetch('prayer_groups?select=*&order=created_at.asc'),
+            sbFetch('prayers?select=*&order=updated_at.desc')
+          ]);
+          groupsCache = gRows.length > 0 ? gRows : [{ id: DEFAULT_GROUP_ID, name: '우리 셀모임', created_at: new Date().toISOString() }];
+          prayersCache = pRows.map(normalizePrayer);
+        } else {
+          const groups = [];
+          const prayers = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            try {
+              if (k.startsWith(GROUP_PREFIX)) groups.push(JSON.parse(localStorage.getItem(k)));
+              if (k.startsWith(ITEM_PREFIX)) prayers.push(normalizePrayer(JSON.parse(localStorage.getItem(k))));
+            } catch (e) {}
+          }
+          groups.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+          groupsCache = groups.length > 0 ? groups : [{ id: DEFAULT_GROUP_ID, name: '우리 셀모임', createdAt: '2026-01-01T00:00:00Z', virtual: true }];
+          prayersCache = prayers;
+        }
+      }
+
+      async function upsertGroup(group, isNew) {
+        if (HAS_REMOTE) {
+          if (isNew) {
+            await sbFetch('prayer_groups', { method: 'POST', body: JSON.stringify({ id: group.id, name: group.name }) });
+          } else {
+            await sbFetch('prayer_groups?id=eq.' + encodeURIComponent(group.id), { method: 'PATCH', body: JSON.stringify({ name: group.name }) });
+          }
+        } else {
+          localStorage.setItem(GROUP_PREFIX + group.id, JSON.stringify({ id: group.id, name: group.name, createdAt: group.createdAt || new Date().toISOString() }));
+        }
+      }
+
+      async function removeGroup(groupId) {
+        if (HAS_REMOTE) {
+          await sbFetch('prayer_groups?id=eq.' + encodeURIComponent(groupId), { method: 'DELETE' });
+        } else {
+          localStorage.removeItem(GROUP_PREFIX + groupId);
+          prayersCache.filter((p) => p.groupId === groupId).forEach((p) => localStorage.removeItem(ITEM_PREFIX + p.id));
+        }
+      }
+
+      async function upsertPrayer(item, isNew) {
+        if (HAS_REMOTE) {
+          const payload = {
+            id: item.id,
+            group_id: item.groupId,
+            author: item.author,
+            category: item.category,
+            content: item.content,
+            updates: item.updates,
+            answered: item.answered,
+            pray_count: item.prayCount,
+            updated_at: item.updatedAt
+          };
+          if (isNew) {
+            await sbFetch('prayers', { method: 'POST', body: JSON.stringify(payload) });
+          } else {
+            await sbFetch('prayers?id=eq.' + encodeURIComponent(item.id), { method: 'PATCH', body: JSON.stringify(payload) });
+          }
+        } else {
+          localStorage.setItem(ITEM_PREFIX + item.id, JSON.stringify(item));
+        }
+      }
+
+      async function removePrayer(id) {
+        if (HAS_REMOTE) {
+          await sbFetch('prayers?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+        } else {
+          localStorage.removeItem(ITEM_PREFIX + id);
+        }
+      }
+
+      function renderNewCategories() {
+        newCatPills.textContent = '';
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-pill' + (cat === selectedNewCategory ? ' selected' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            selectedNewCategory = cat;
+            renderNewCategories();
+          });
+          newCatPills.appendChild(btn);
+        });
+      }
+
+      function buildShareText(groupName, prayers) {
+        const lines = ['🙏 [' + groupName + ' 기도제목]', ''];
+        if (prayers.length === 0) {
+          lines.push('아직 등록된 기도제목이 없습니다.');
+          return lines.join('\n');
+        }
+        prayers.forEach((p, idx) => {
+          const status = p.answered ? ' [응답됨]' : '';
+          lines.push((idx + 1) + '. ' + p.author + ' (' + p.category + ')' + status);
+          lines.push('   ' + p.content.replace(/\n/g, '\n   '));
+          if (p.updates.length > 0) {
+            p.updates.forEach((u) => {
+              lines.push('   + [추가 ' + formatShortDate(u.createdAt) + '] ' + u.text.replace(/\n/g, '\n     '));
+            });
+          }
+          lines.push('');
+        });
+        return lines.join('\n').trim();
+      }
+
+      function updateSharePanel(groupName, prayers) {
+        sharePanelTitle.textContent = groupName + ' · 함께 나누기';
+        const text = buildShareText(groupName, prayers);
+        sharePreviewText.value = text;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        if (downloadTxtLink.dataset.blobUrl) URL.revokeObjectURL(downloadTxtLink.dataset.blobUrl);
+        const url = URL.createObjectURL(blob);
+        downloadTxtLink.href = url;
+        downloadTxtLink.dataset.blobUrl = url;
+        downloadTxtLink.download = groupName.replace(/\s+/g, '_') + '_기도제목.txt';
+      }
+
+      function render() {
+        if (!groupsCache.some((g) => g.id === currentGroupId)) {
+          currentGroupId = groupsCache[0].id;
+        }
+        localStorage.setItem('last_group_id', currentGroupId);
+        const activeGroup = groupsCache.find((g) => g.id === currentGroupId) || groupsCache[0];
+
+        groupTabs.textContent = '';
+        groupsCache.forEach((g) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'group-tab' + (g.id === currentGroupId ? ' active' : '');
+          btn.textContent = g.name;
+          btn.addEventListener('click', () => {
+            currentGroupId = g.id;
+            currentFilter = 'ALL';
+            render();
+          });
+          groupTabs.appendChild(btn);
+        });
+
+        groupTitleText.textContent = activeGroup.name;
+        deleteGroupBtn.style.display = groupsCache.length > 1 ? 'inline-flex' : 'none';
+
+        const prayers = prayersCache
+          .filter((p) => p.groupId === activeGroup.id)
+          .sort((a, b) => {
+            if (a.answered !== b.answered) return a.answered ? 1 : -1;
+            return new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0);
+          });
+
+        const authors = Array.from(new Set(prayers.map((p) => p.author)));
+        const totalPrays = prayers.reduce((sum, p) => sum + p.prayCount, 0);
+        const answeredCount = prayers.filter((p) => p.answered).length;
+
+        statsRow.textContent = '';
+        [['나눔 인원 ', authors.length + '명'], ['기도제목 ', prayers.length + '건'], ['응답 감사 ', answeredCount + '건'], ['함께 기도 ', totalPrays + '회']].forEach(([label, val]) => {
+          const span = document.createElement('span');
+          span.className = 'stat-item';
+          span.appendChild(document.createTextNode(label));
+          const strong = document.createElement('strong');
+          strong.textContent = val;
+          span.appendChild(strong);
+          statsRow.appendChild(span);
+        });
+
+        if (currentFilter !== 'ALL' && currentFilter !== 'ANSWERED' && !authors.includes(currentFilter)) {
+          currentFilter = 'ALL';
+        }
+        filterBar.textContent = '';
+        [{ key: 'ALL', label: '전체 (' + prayers.length + ')' }, { key: 'ANSWERED', label: '응답됨 (' + answeredCount + ')' }, ...authors.map((a) => ({ key: a, label: a }))].forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (currentFilter === t.key ? ' active' : '');
+          btn.textContent = t.label;
+          btn.addEventListener('click', () => { currentFilter = t.key; render(); });
+          filterBar.appendChild(btn);
+        });
+
+        let filtered = prayers;
+        if (currentFilter === 'ANSWERED') filtered = prayers.filter((p) => p.answered);
+        else if (currentFilter !== 'ALL') filtered = prayers.filter((p) => p.author === currentFilter);
+
+        cardsGrid.textContent = '';
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const title = document.createElement('strong');
+          title.textContent = prayers.length === 0 ? '이 모임에 아직 기도제목이 없어요' : '해당 조건의 기도제목이 없어요';
+          const desc = document.createElement('p');
+          desc.textContent = prayers.length === 0 ? '위의 "+ 기도제목 올리기"를 눌러 첫 기도제목을 나눠 보세요.' : '다른 이름이나 "전체" 탭을 눌러 보세요.';
+          empty.appendChild(title);
+          empty.appendChild(desc);
+          cardsGrid.appendChild(empty);
+        } else {
+          filtered.forEach((item) => {
+            const card = document.createElement('article');
+            card.className = 'prayer-card' + (item.answered ? ' answered' : '');
+
+            const head = document.createElement('div');
+            head.className = 'card-head';
+            const authorGroup = document.createElement('div');
+            authorGroup.className = 'author-group';
+            const authorBadge = document.createElement('span');
+            authorBadge.className = 'author-badge';
+            authorBadge.textContent = item.author;
+            authorGroup.appendChild(authorBadge);
+            const catTag = document.createElement('span');
+            catTag.className = 'cat-tag';
+            catTag.textContent = item.category;
+            authorGroup.appendChild(catTag);
+            if (item.answered) {
+              const ansTag = document.createElement('span');
+              ansTag.className = 'answered-tag';
+              ansTag.textContent = '응답 감사';
+              authorGroup.appendChild(ansTag);
+            }
+            const dateLabel = document.createElement('span');
+            dateLabel.className = 'date-label';
+            dateLabel.textContent = formatShortDate(item.updatedAt || item.createdAt);
+            head.appendChild(authorGroup);
+            head.appendChild(dateLabel);
+            card.appendChild(head);
+
+            const body = document.createElement('p');
+            body.className = 'card-body';
+            body.textContent = item.content;
+            card.appendChild(body);
+
+            if (item.updates.length > 0) {
+              const updatesList = document.createElement('div');
+              updatesList.className = 'updates-list';
+              item.updates.forEach((u) => {
+                const uBox = document.createElement('div');
+                uBox.className = 'update-item';
+                const uMeta = document.createElement('div');
+                uMeta.className = 'update-meta';
+                const uTime = document.createElement('span');
+                uTime.textContent = '추가기도 · ' + formatShortDate(u.createdAt);
+                const uDel = document.createElement('button');
+                uDel.type = 'button';
+                uDel.className = 'mini-link-btn';
+                uDel.textContent = '지우기';
+                uDel.addEventListener('click', async () => {
+                  item.updates = item.updates.filter((x) => x.id !== u.id);
+                  item.updatedAt = new Date().toISOString();
+                  await upsertPrayer(item, false);
+                  showToast('추가기도를 지웠어요');
+                  await syncAndRender();
+                });
+                uMeta.appendChild(uTime);
+                uMeta.appendChild(uDel);
+                const uText = document.createElement('p');
+                uText.className = 'update-text';
+                uText.textContent = u.text;
+                uBox.appendChild(uMeta);
+                uBox.appendChild(uText);
+                updatesList.appendChild(uBox);
+              });
+              card.appendChild(updatesList);
+            }
+
+            const mode = activeCardMode[item.id];
+            if (mode === 'add_update') {
+              const box = document.createElement('div');
+              box.className = 'inline-box';
+              const ta = document.createElement('textarea');
+              ta.className = 'textarea';
+              ta.style.minHeight = '68px';
+              ta.placeholder = '중간에 생긴 추가 기도제목을 적어 주세요.';
+              const acts = document.createElement('div');
+              acts.className = 'form-actions';
+              acts.style.marginTop = '0';
+              const cBtn = document.createElement('button');
+              cBtn.type = 'button'; cBtn.className = 'btn-sm'; cBtn.textContent = '취소';
+              cBtn.addEventListener('click', () => { delete activeCardMode[item.id]; render(); });
+              const sBtn = document.createElement('button');
+              sBtn.type = 'button'; sBtn.className = 'btn-sm primary'; sBtn.textContent = '추가 저장';
+              sBtn.addEventListener('click', async () => {
+                const txt = ta.value.trim();
+                if (!txt) return showToast('추가할 내용을 적어 주세요');
+                const now = new Date().toISOString();
+                item.updates.push({ id: makeId(), text: txt, createdAt: now });
+                item.updatedAt = now;
+                await upsertPrayer(item, false);
+                delete activeCardMode[item.id];
+                showToast('추가기도를 올렸어요');
+                await syncAndRender();
+              });
+              acts.appendChild(cBtn); acts.appendChild(sBtn);
+              box.appendChild(ta); box.appendChild(acts);
+              card.appendChild(box);
+            } else if (mode === 'edit') {
+              const box = document.createElement('div');
+              box.className = 'inline-box';
+              const nameIn = document.createElement('input');
+              nameIn.type = 'text'; nameIn.className = 'input'; nameIn.value = item.author; nameIn.maxLength = 20;
+              const catSel = document.createElement('select');
+              catSel.className = 'select';
+              CATEGORIES.forEach((c) => {
+                const opt = document.createElement('option');
+                opt.value = c; opt.textContent = c;
+                if (item.category === c) opt.selected = true;
+                catSel.appendChild(opt);
+              });
+              const ta = document.createElement('textarea');
+              ta.className = 'textarea'; ta.value = item.content;
+              const acts = document.createElement('div');
+              acts.className = 'form-actions'; acts.style.marginTop = '0';
+              const cBtn = document.createElement('button');
+              cBtn.type = 'button'; cBtn.className = 'btn-sm'; cBtn.textContent = '취소';
+              cBtn.addEventListener('click', () => { delete activeCardMode[item.id]; render(); });
+              const sBtn = document.createElement('button');
+              sBtn.type = 'button'; sBtn.className = 'btn-sm primary'; sBtn.textContent = '수정 저장';
+              sBtn.addEventListener('click', async () => {
+                const a = nameIn.value.trim(), c = ta.value.trim();
+                if (!a || !c) return showToast('이름과 기도제목을 모두 적어 주세요');
+                item.author = a; item.category = catSel.value; item.content = c;
+                item.updatedAt = new Date().toISOString();
+                await upsertPrayer(item, false);
+                delete activeCardMode[item.id];
+                showToast('기도제목을 수정했어요');
+                await syncAndRender();
+              });
+              acts.appendChild(cBtn); acts.appendChild(sBtn);
+              box.appendChild(nameIn); box.appendChild(catSel); box.appendChild(ta); box.appendChild(acts);
+              card.appendChild(box);
+            } else if (mode === 'confirm_delete') {
+              const box = document.createElement('div');
+              box.className = 'inline-confirm'; box.style.marginTop = '0';
+              const txt = document.createElement('span'); txt.textContent = '이 기도제목을 지울까요?';
+              const btns = document.createElement('div'); btns.style.display = 'flex'; btns.style.gap = '6px';
+              const cBtn = document.createElement('button'); cBtn.type = 'button'; cBtn.className = 'btn-sm'; cBtn.textContent = '취소';
+              cBtn.addEventListener('click', () => { delete activeCardMode[item.id]; render(); });
+              const dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 'btn-sm danger'; dBtn.textContent = '삭제';
+              dBtn.addEventListener('click', async () => {
+                await removePrayer(item.id);
+                delete activeCardMode[item.id];
+                showToast('삭제했어요');
+                await syncAndRender();
+              });
+              btns.appendChild(cBtn); btns.appendChild(dBtn);
+              box.appendChild(txt); box.appendChild(btns);
+              card.appendChild(box);
+            }
+
+            const foot = document.createElement('div');
+            foot.className = 'card-foot';
+            const prayBtn = document.createElement('button');
+            prayBtn.type = 'button'; prayBtn.className = 'pray-btn';
+            prayBtn.textContent = '🙏 함께 기도 ' + item.prayCount;
+            prayBtn.addEventListener('click', async () => {
+              item.prayCount += 1;
+              await upsertPrayer(item, false);
+              showToast(item.author + '님을 위해 함께 기도했어요');
+              await syncAndRender();
+            });
+
+            const tools = document.createElement('div');
+            tools.className = 'card-tools';
+            const addUpdBtn = document.createElement('button');
+            addUpdBtn.type = 'button'; addUpdBtn.className = 'tool-btn'; addUpdBtn.textContent = '+ 추가기도';
+            addUpdBtn.addEventListener('click', () => { activeCardMode[item.id] = mode === 'add_update' ? null : 'add_update'; render(); });
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button'; editBtn.className = 'tool-btn'; editBtn.textContent = '수정';
+            editBtn.addEventListener('click', () => { activeCardMode[item.id] = mode === 'edit' ? null : 'edit'; render(); });
+            const ansBtn = document.createElement('button');
+            ansBtn.type = 'button'; ansBtn.className = 'tool-btn' + (item.answered ? ' active' : '');
+            ansBtn.textContent = item.answered ? '응답취소' : '응답됨';
+            ansBtn.addEventListener('click', async () => {
+              item.answered = !item.answered;
+              item.updatedAt = new Date().toISOString();
+              await upsertPrayer(item, false);
+              showToast(item.answered ? '응답됨으로 표시했어요' : '진행 중으로 되돌렸어요');
+              await syncAndRender();
+            });
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button'; delBtn.className = 'tool-btn'; delBtn.textContent = '삭제';
+            delBtn.addEventListener('click', () => { activeCardMode[item.id] = mode === 'confirm_delete' ? null : 'confirm_delete'; render(); });
+
+            tools.appendChild(addUpdBtn); tools.appendChild(editBtn); tools.appendChild(ansBtn); tools.appendChild(delBtn);
+            foot.appendChild(prayBtn); foot.appendChild(tools);
+            card.appendChild(foot);
+            cardsGrid.appendChild(card);
+          });
+        }
+
+        if (sharePanel.classList.contains('open')) {
+          updateSharePanel(activeGroup.name, prayers);
+        }
+      }
+
+      async function syncAndRender() {
+        try {
+          await loadAllData();
+          render();
+        } catch (err) {
+          showToast('불러오기 오류: ' + err.message);
+        }
+      }
+
+      refreshBtn.addEventListener('click', async () => {
+        await syncAndRender();
+        showToast('최신 내용으로 새로고침했어요');
+      });
+
+      toggleNewGroupBtn.addEventListener('click', () => {
+        newPrayerPanel.classList.remove('open'); sharePanel.classList.remove('open');
+        const opening = !newGroupPanel.classList.contains('open');
+        newGroupPanel.classList.toggle('open', opening);
+        if (opening) { newGroupNameInput.value = ''; newGroupNameInput.focus(); }
+      });
+      cancelNewGroupBtn.addEventListener('click', () => newGroupPanel.classList.remove('open'));
+      submitNewGroupBtn.addEventListener('click', async () => {
+        const name = newGroupNameInput.value.trim();
+        if (!name) return showToast('모임 이름을 적어 주세요');
+        const newGroup = { id: makeId(), name, createdAt: new Date().toISOString() };
+        await upsertGroup(newGroup, true);
+        currentGroupId = newGroup.id;
+        currentFilter = 'ALL';
+        newGroupPanel.classList.remove('open');
+        showToast(name + ' 모임을 만들었어요');
+        await syncAndRender();
+      });
+
+      editGroupTitleBtn.addEventListener('click', () => {
+        const activeGroup = groupsCache.find((g) => g.id === currentGroupId) || groupsCache[0];
+        groupTitleInput.value = activeGroup.name;
+        titleEditBox.classList.toggle('open');
+      });
+      saveGroupTitleBtn.addEventListener('click', async () => {
+        const val = groupTitleInput.value.trim();
+        if (!val) return;
+        const activeGroup = groupsCache.find((g) => g.id === currentGroupId) || groupsCache[0];
+        activeGroup.name = val;
+        await upsertGroup(activeGroup, Boolean(activeGroup.virtual));
+        titleEditBox.classList.remove('open');
+        showToast('모임 이름을 바꿨어요');
+        await syncAndRender();
+      });
+      cancelGroupTitleBtn.addEventListener('click', () => titleEditBox.classList.remove('open'));
+
+      deleteGroupBtn.addEventListener('click', () => {
+        deleteGroupConfirm.style.display = deleteGroupConfirm.style.display === 'none' ? 'flex' : 'none';
+      });
+      cancelDeleteGroupBtn.addEventListener('click', () => deleteGroupConfirm.style.display = 'none');
+      confirmDeleteGroupBtn.addEventListener('click', async () => {
+        await removeGroup(currentGroupId);
+        deleteGroupConfirm.style.display = 'none';
+        showToast('모임을 삭제했어요');
+        await syncAndRender();
+      });
+
+      toggleNewFormBtn.addEventListener('click', () => {
+        sharePanel.classList.remove('open'); newGroupPanel.classList.remove('open');
+        const opening = !newPrayerPanel.classList.contains('open');
+        newPrayerPanel.classList.toggle('open', opening);
+        if (opening) {
+          const savedName = localStorage.getItem('my_author_name') || '';
+          if (savedName && !newAuthorInput.value) newAuthorInput.value = savedName;
+          renderNewCategories();
+          newAuthorInput.focus();
+        }
+      });
+      cancelNewBtn.addEventListener('click', () => newPrayerPanel.classList.remove('open'));
+      submitNewBtn.addEventListener('click', async () => {
+        const author = newAuthorInput.value.trim();
+        const content = newContentInput.value.trim();
+        if (!author) return showToast('이름을 적어 주세요');
+        if (!content) return showToast('기도제목을 적어 주세요');
+        localStorage.setItem('my_author_name', author);
+        const now = new Date().toISOString();
+        await upsertPrayer({
+          id: makeId(),
+          groupId: currentGroupId,
+          author,
+          category: selectedNewCategory,
+          content,
+          updates: [],
+          answered: false,
+          prayCount: 0,
+          createdAt: now,
+          updatedAt: now
+        }, true);
+        newContentInput.value = '';
+        newPrayerPanel.classList.remove('open');
+        showToast('기도제목을 올렸어요');
+        await syncAndRender();
+      });
+
+      copyLinkBtn.addEventListener('click', async () => {
+        const shareUrl = SHARE_BASE_URL + '?group=' + encodeURIComponent(currentGroupId);
+        const activeGroup = groupsCache.find((g) => g.id === currentGroupId) || groupsCache[0];
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: activeGroup.name + ' 기도제목', text: activeGroup.name + ' 기도제목을 함께 나눠요 🙏', url: shareUrl });
+            return;
+          } catch (e) {}
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast('모임 링크를 복사했어요');
+        } catch (e) {
+          showToast('주소창의 링크를 복사해 주세요');
+        }
+      });
+
+      toggleShareBtn.addEventListener('click', () => {
+        newPrayerPanel.classList.remove('open'); newGroupPanel.classList.remove('open');
+        const opening = !sharePanel.classList.contains('open');
+        sharePanel.classList.toggle('open', opening);
+        if (opening) {
+          const activeGroup = groupsCache.find((g) => g.id === currentGroupId) || groupsCache[0];
+          updateSharePanel(activeGroup.name, prayersCache.filter((p) => p.groupId === activeGroup.id));
+        }
+      });
+
+      copyShareTextBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(sharePreviewText.value);
+          showToast('전체 기도제목을 복사했어요');
+        } catch (e) {
+          sharePreviewText.focus();
+          sharePreviewText.select();
+          showToast('전체 선택됐어요 — 길게 눌러 복사하세요');
+        }
+      });
+
+      renderNewCategories();
+      syncAndRender();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+name: Deploy 모임별 기도제목 to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check site files
+        run: |
+          test -s index.html
+          test -s manifest.json
+          test -f .nojekyll
+      - name: Check app JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs'), vm=require('node:vm');
+          const html=fs.readFileSync('index.html','utf8');
+          const scripts=html.split('<script>').slice(1).map(s=>s.split('</script>')[0]).filter(s=>s.trim());
+          if (!scripts.length) throw new Error('No application JavaScript found');
+          for (const source of scripts) new vm.Script(source);
+          console.log('Validated', scripts.length, 'inline scripts');
+          NODE
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Wait for Pages artifact availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')"
+            if [ "$count" = "1" ]; then
+              sleep 5
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Pages artifact did not become available"
+          exit 1
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
