@@ -18,13 +18,25 @@
 
 ## 데이터 저장 방식
 
-`index.html`의 `SUPABASE_URL` / `SUPABASE_ANON_KEY`가 자리표시자(`__SUPABASE_URL__`)이면
-기도제목은 브라우저·앱의 localStorage에 저장됩니다. 여러 기기에서 같은 내용을 보려면
-Supabase 프로젝트를 만들고 `supabase-schema.sql`을 실행한 뒤, 두 값을 채워 다시 배포하세요.
+`index.html`의 `SUPABASE_URL` / `SUPABASE_ANON_KEY`가 채워져 있어 기도제목은 Supabase
+실시간 공유 DB에 저장됩니다(비어 있으면 localStorage로 자동 대체). DB와 계정을 새로 만들려면
+`supabase-schema.sql`을 실행하고 두 값을 채워 다시 배포하세요.
 
-- 웹 버전과 APK는 저장 공간(origin)이 다릅니다. APK는 `android_asset`의 로컬 파일을 열기 때문에
-  앱 안에 저장한 내용은 웹 페이지와 자동으로 섞이지 않습니다.
-- Supabase를 연결해 실시간 공유 모드로 쓰는 경우에는 네트워크가 필요합니다.
+- 웹 버전과 APK는 같은 DB를 보므로 어느 기기에서 올린 기도제목이든 함께 보입니다.
+- Supabase 값이 비어 있으면 예전처럼 브라우저·앱의 localStorage에만 저장됩니다.
+- 네트워크가 없으면 읽기·쓰기가 되지 않습니다(오프라인 저장은 지원하지 않음).
+
+## 회원가입 · 로그인
+
+로그인 없이도 기도제목을 읽고 쓸 수 있고, 로그인하면 작성자 이름이 자동으로 채워집니다.
+
+- **이메일**: 이메일 + 비밀번호 + 이름(닉네임)
+- **네이버 아이디 / 카카오 아이디**: 아이디 + 비밀번호 + 이름(닉네임)
+  - 실제 네이버·카카오 계정과 연동하는 OAuth가 아니라, `<아이디>@naver-id.cellprayer.local`
+    형태의 내부 계정으로 Supabase Auth에 만들어지는 우리 모임 전용 계정입니다.
+  - 어느 기기에서든 같은 아이디·비밀번호로 다시 로그인됩니다.
+- 계정 프로필은 `prayer_members` 테이블에 저장되며, 본인 행만 조회·수정할 수 있습니다.
+- 이메일 인증은 꺼져 있습니다(Supabase Auth > Sign In / Providers > Confirm email OFF).
 
 ## APK 빌드
 

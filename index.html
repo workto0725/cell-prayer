@@ -209,6 +209,56 @@
     }
     .share-note { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; line-height: 1.5; }
 
+    .auth-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; min-height: 30px; }
+    .auth-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .auth-who { font-size: 12.5px; color: var(--text-muted); }
+    .auth-who strong { color: var(--text); font-weight: 700; }
+    .btn-auth {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-auth.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 22, 18, 0.45);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 720px) { .modal-backdrop { align-items: center; padding: 20px; } }
+    .modal {
+      background: var(--surface); width: 100%; max-width: 430px;
+      border-radius: 20px 20px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18); max-height: 92vh; overflow-y: auto;
+    }
+    @media (min-width: 720px) { .modal { border-radius: 20px; padding-bottom: 18px; } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .modal-title { font-size: 17px; font-weight: 800; margin: 0; }
+    .modal-close {
+      border: none; background: var(--surface-soft); color: var(--text-muted);
+      border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; flex: 0 0 auto;
+    }
+    .auth-tabs { display: flex; gap: 6px; background: var(--surface-soft); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+    .auth-tab {
+      flex: 1; border: none; background: transparent; color: var(--text-muted);
+      border-radius: 9px; padding: 8px 4px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .auth-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+    .auth-note {
+      font-size: 12px; color: var(--accent); background: var(--accent-soft);
+      border-radius: 10px; padding: 8px 10px; margin: 0 0 12px; line-height: 1.5;
+    }
+    .auth-error {
+      display: none; font-size: 12.5px; color: var(--danger); background: var(--danger-soft);
+      border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; line-height: 1.5;
+    }
+    .auth-error.show { display: block; }
+    .auth-switch { text-align: center; font-size: 12.5px; color: var(--text-muted); margin: 12px 0 0; }
+    .auth-switch button {
+      background: none; border: none; color: var(--accent); font-weight: 700;
+      font-size: 12.5px; cursor: pointer; padding: 2px 4px; font-family: inherit;
+    }
+    .btn-sm:disabled { opacity: 0.6; cursor: default; }
+
     .toast {
       position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg);
@@ -220,6 +270,10 @@
 </head>
 <body>
   <div class="app-shell">
+    <div class="auth-bar">
+      <div class="auth-area" id="authArea"></div>
+    </div>
+
     <div class="group-bar-wrap">
       <div class="group-tabs" id="groupTabs"></div>
       <button type="button" class="add-group-btn" id="toggleNewGroupBtn">+ 새 모임</button>
@@ -305,14 +359,43 @@
     <main class="cards-grid" id="cardsGrid"></main>
   </div>
 
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="authModalTitle">로그인</h2>
+        <button type="button" class="modal-close" id="authCloseBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="auth-tabs" id="authTabs" role="tablist"></div>
+      <p class="auth-note" id="authProviderNote"></p>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <div class="field">
+        <label for="authIdInput" id="authIdLabel">이메일</label>
+        <input type="text" class="input" id="authIdInput" maxlength="60" autocomplete="username" autocapitalize="none" placeholder="you@example.com" />
+      </div>
+      <div class="field" id="authNameField">
+        <label for="authNameInput">이름 (닉네임)</label>
+        <input type="text" class="input" id="authNameInput" maxlength="20" placeholder="예: 진고" />
+      </div>
+      <div class="field">
+        <label for="authPwInput">비밀번호</label>
+        <input type="password" class="input" id="authPwInput" maxlength="72" autocomplete="current-password" placeholder="6자 이상" />
+      </div>
+      <div class="form-actions" style="margin-top:14px;">
+        <button type="button" class="btn-sm" id="authCancelBtn">닫기</button>
+        <button type="button" class="btn-sm primary" id="authSubmitBtn" style="flex:1;">로그인</button>
+      </div>
+      <p class="auth-switch" id="authSwitchRow"></p>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      // 배포 시 Supabase URL과 Anon Key를 채워 넣으면 실시간 공유 DB로 동작합니다.
-      const SUPABASE_URL = '__SUPABASE_URL__';
-      const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY__';
-      const HAS_REMOTE = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.startsWith('__');
+      // Supabase 프로젝트: cell-prayer (실시간 공유 DB)
+      const SUPABASE_URL = 'https://qygwpanfjchjhitennhe.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_VyINgRmEf5K5xzhDQKI7Eg_NTRuGX5a';
+      const HAS_REMOTE = SUPABASE_URL.indexOf('http') === 0 && SUPABASE_ANON_KEY.indexOf('__') !== 0;
 
       const GROUP_PREFIX = 'group_';
       const ITEM_PREFIX = 'prayer_';
@@ -359,6 +442,360 @@
       const filterBar = document.getElementById('filterBar');
       const cardsGrid = document.getElementById('cardsGrid');
       const toastEl = document.getElementById('toast');
+
+      // ── 로그인 / 회원가입 (Supabase Auth) ─────────────────────────
+      const AUTH_STORAGE_KEY = 'cp_auth_session_v1';
+      const PROVIDERS = {
+        email: {
+          label: '이메일',
+          idLabel: '이메일',
+          placeholder: 'you@example.com',
+          note: '이메일 주소와 비밀번호로 가입하고 로그인합니다.'
+        },
+        naver: {
+          label: '네이버 아이디',
+          idLabel: '네이버 아이디',
+          placeholder: 'naver_id',
+          note: '카카오·네이버 간편 아이디로 가입해요. 실제 네이버 계정과 연동되지는 않고, 우리 모임 전용 계정으로 만들어집니다.'
+        },
+        kakao: {
+          label: '카카오 아이디',
+          idLabel: '카카오 아이디',
+          placeholder: 'kakao_id',
+          note: '카카오·네이버 간편 아이디로 가입해요. 실제 카카오 계정과 연동되지는 않고, 우리 모임 전용 계정으로 만들어집니다.'
+        }
+      };
+
+      const authArea = document.getElementById('authArea');
+      const authModal = document.getElementById('authModal');
+      const authModalTitle = document.getElementById('authModalTitle');
+      const authCloseBtn = document.getElementById('authCloseBtn');
+      const authCancelBtn = document.getElementById('authCancelBtn');
+      const authTabs = document.getElementById('authTabs');
+      const authProviderNote = document.getElementById('authProviderNote');
+      const authError = document.getElementById('authError');
+      const authIdLabel = document.getElementById('authIdLabel');
+      const authIdInput = document.getElementById('authIdInput');
+      const authNameField = document.getElementById('authNameField');
+      const authNameInput = document.getElementById('authNameInput');
+      const authPwInput = document.getElementById('authPwInput');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const authSwitchRow = document.getElementById('authSwitchRow');
+
+      let authProvider = 'email';
+      let authMode = 'login';
+      let authSession = readStoredSession();
+      let authBusy = false;
+
+      function readStoredSession() {
+        try {
+          const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.access_token) return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearSession() {
+        authSession = null;
+        try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
+      }
+
+      function rememberSession(data) {
+        if (!data || !data.access_token) return;
+        authSession = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || (authSession && authSession.refresh_token) || null,
+          expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+          user: data.user || (authSession && authSession.user) || null
+        };
+        try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authSession)); } catch (e) {}
+      }
+
+      function currentMember() {
+        if (!authSession || !authSession.user) return null;
+        const meta = authSession.user.user_metadata || {};
+        const email = authSession.user.email || '';
+        let provider = meta.provider;
+        if (!provider) {
+          if (email.indexOf('@naver-id.') > 0) provider = 'naver';
+          else if (email.indexOf('@kakao-id.') > 0) provider = 'kakao';
+          else provider = 'email';
+        }
+        const loginId = meta.login_id || (provider === 'email' ? email : email.split('@')[0]);
+        const name = meta.display_name || loginId || email.split('@')[0];
+        return { uid: authSession.user.id, provider: provider, loginId: loginId, name: name, email: email };
+      }
+
+      function aliasEmail(provider, rawId) {
+        const id = String(rawId || '').trim();
+        if (provider === 'email') return id.toLowerCase();
+        return id.toLowerCase() + '@' + provider + '-id.cellprayer.local';
+      }
+
+      function authMessage(status, data) {
+        const raw = (data && (data.msg || data.message || data.error_description || data.error)) || '';
+        const text = String(raw).toLowerCase();
+        if (text.indexOf('invalid login credentials') > -1) return '아이디나 비밀번호가 맞지 않아요.';
+        if (text.indexOf('user already registered') > -1 || text.indexOf('already been registered') > -1) return '이미 가입된 아이디예요. 로그인해 주세요.';
+        if (text.indexOf('password should be at least') > -1) return '비밀번호는 6자 이상으로 정해 주세요.';
+        if (text.indexOf('unable to validate email') > -1 || text.indexOf('invalid format') > -1) return '아이디는 영문·숫자·밑줄로 적어 주세요.';
+        if (text.indexOf('email not confirmed') > -1) return '아직 이메일 인증이 되지 않았어요. 관리자에게 문의해 주세요.';
+        if (text.indexOf('for security purposes') > -1 || status === 429) return '시도가 너무 잦아요. 잠시 후 다시 눌러 주세요.';
+        if (status === 0) return '네트워크 연결을 확인해 주세요.';
+        return '요청을 처리하지 못했어요. (' + status + ')';
+      }
+
+      async function authRequest(path, body, token) {
+        let res;
+        try {
+          res = await fetch(SUPABASE_URL + path, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + (token || SUPABASE_ANON_KEY),
+              'Content-Type': 'application/json'
+            },
+            body: body ? JSON.stringify(body) : undefined
+          });
+        } catch (e) {
+          const err = new Error('네트워크 연결을 확인해 주세요.');
+          err.status = 0;
+          throw err;
+        }
+        const rawText = await res.text();
+        let data = null;
+        if (rawText) {
+          try { data = JSON.parse(rawText); } catch (e) { data = { msg: rawText }; }
+        }
+        if (!res.ok) {
+          const err = new Error(authMessage(res.status, data));
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      }
+
+      async function syncMemberProfile() {
+        if (!authSession || !authSession.user) return;
+        const member = currentMember();
+        if (!member) return;
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/prayer_members?on_conflict=id', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + authSession.access_token,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({
+              id: member.uid,
+              auth_uid: member.uid,
+              provider: member.provider,
+              login_id: member.loginId,
+              display_name: member.name
+            })
+          });
+          if (res.status === 401) {
+            clearSession();
+            renderAuthArea();
+          }
+        } catch (e) {}
+      }
+
+      async function refreshIfNeeded() {
+        if (!authSession) return null;
+        const now = Math.floor(Date.now() / 1000);
+        if (authSession.expires_at && authSession.expires_at - 120 > now) return authSession;
+        if (!authSession.refresh_token) {
+          clearSession();
+          renderAuthArea();
+          return null;
+        }
+        try {
+          const data = await authRequest('/auth/v1/token?grant_type=refresh_token', { refresh_token: authSession.refresh_token });
+          rememberSession(data);
+          return authSession;
+        } catch (e) {
+          clearSession();
+          renderAuthArea();
+          return null;
+        }
+      }
+
+      function renderAuthArea() {
+        authArea.textContent = '';
+        const member = currentMember();
+        if (member) {
+          const who = document.createElement('span');
+          who.className = 'auth-who';
+          who.appendChild(document.createTextNode('🙏 '));
+          const strong = document.createElement('strong');
+          strong.textContent = member.name;
+          who.appendChild(strong);
+          who.appendChild(document.createTextNode('님으로 로그인'));
+          const outBtn = document.createElement('button');
+          outBtn.type = 'button';
+          outBtn.className = 'btn-auth';
+          outBtn.textContent = '로그아웃';
+          outBtn.addEventListener('click', signOut);
+          authArea.appendChild(who);
+          authArea.appendChild(outBtn);
+        } else {
+          const loginBtn = document.createElement('button');
+          loginBtn.type = 'button';
+          loginBtn.className = 'btn-auth primary';
+          loginBtn.textContent = '로그인 · 회원가입';
+          loginBtn.addEventListener('click', function () { openAuth('login'); });
+          authArea.appendChild(loginBtn);
+        }
+      }
+
+      function showAuthError(msg) {
+        if (!msg) {
+          authError.textContent = '';
+          authError.classList.remove('show');
+          return;
+        }
+        authError.textContent = msg;
+        authError.classList.add('show');
+      }
+
+      function renderAuthModal() {
+        authModalTitle.textContent = authMode === 'signup' ? '회원가입' : '로그인';
+        authTabs.textContent = '';
+        Object.keys(PROVIDERS).forEach(function (key) {
+          const p = PROVIDERS[key];
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = 'auth-tab' + (key === authProvider ? ' active' : '');
+          tab.textContent = p.label;
+          tab.addEventListener('click', function () {
+            authProvider = key;
+            showAuthError('');
+            renderAuthModal();
+            authIdInput.focus();
+          });
+          authTabs.appendChild(tab);
+        });
+        const current = PROVIDERS[authProvider];
+        authProviderNote.textContent = current.note;
+        authIdLabel.textContent = current.idLabel;
+        authIdInput.placeholder = current.placeholder;
+        authIdInput.type = authProvider === 'email' ? 'email' : 'text';
+        authNameField.style.display = authMode === 'signup' ? 'block' : 'none';
+        authPwInput.setAttribute('autocomplete', authMode === 'signup' ? 'new-password' : 'current-password');
+        authSubmitBtn.textContent = authMode === 'signup' ? '가입하고 시작하기' : '로그인';
+        authSwitchRow.textContent = '';
+        const ask = document.createElement('span');
+        ask.textContent = authMode === 'signup' ? '이미 계정이 있나요? ' : '아직 계정이 없나요? ';
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.textContent = authMode === 'signup' ? '로그인' : '회원가입';
+        toggle.addEventListener('click', function () {
+          authMode = authMode === 'signup' ? 'login' : 'signup';
+          showAuthError('');
+          renderAuthModal();
+          authIdInput.focus();
+        });
+        authSwitchRow.appendChild(ask);
+        authSwitchRow.appendChild(toggle);
+      }
+
+      function openAuth(mode) {
+        authMode = mode === 'signup' ? 'signup' : 'login';
+        authProvider = 'email';
+        showAuthError('');
+        authPwInput.value = '';
+        if (!authIdInput.value) {
+          const remembered = localStorage.getItem('last_login_id');
+          if (remembered) authIdInput.value = remembered;
+        }
+        const member = currentMember();
+        if (member && !authNameInput.value) authNameInput.value = member.name;
+        renderAuthModal();
+        authModal.classList.add('open');
+        setTimeout(function () { authIdInput.focus(); }, 60);
+      }
+
+      function closeAuth() {
+        authModal.classList.remove('open');
+        showAuthError('');
+        authPwInput.value = '';
+      }
+
+      async function handleAuthSubmit() {
+        if (authBusy) return;
+        const id = authIdInput.value.trim();
+        const pw = authPwInput.value;
+        const name = authNameInput.value.trim();
+        if (!id) return showAuthError(PROVIDERS[authProvider].idLabel + '를 적어 주세요.');
+        if (authProvider === 'email' && id.indexOf('@') < 1) return showAuthError('이메일 형식을 확인해 주세요.');
+        if (pw.length < 6) return showAuthError('비밀번호는 6자 이상으로 정해 주세요.');
+        if (authMode === 'signup' && !name) return showAuthError('이름(닉네임)을 적어 주세요.');
+        authBusy = true;
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = authMode === 'signup' ? '가입 중…' : '로그인 중…';
+        showAuthError('');
+        try {
+          const email = aliasEmail(authProvider, id);
+          let data;
+          if (authMode === 'signup') {
+            data = await authRequest('/auth/v1/signup', {
+              email: email,
+              password: pw,
+              data: {
+                display_name: name,
+                provider: authProvider,
+                login_id: authProvider === 'email' ? email : id.toLowerCase()
+              }
+            });
+            if (!data || !data.access_token) {
+              throw new Error('가입이 접수됐지만 바로 로그인되지는 않았어요. 로그인 화면에서 다시 시도해 주세요.');
+            }
+          } else {
+            data = await authRequest('/auth/v1/token?grant_type=password', { email: email, password: pw });
+          }
+          rememberSession(data);
+          try { localStorage.setItem('last_login_id', id); } catch (e) {}
+          await syncMemberProfile();
+          const member = currentMember();
+          if (member) {
+            try { localStorage.setItem('my_author_name', member.name); } catch (e) {}
+            if (newPrayerPanel.classList.contains('open') && !newAuthorInput.value) newAuthorInput.value = member.name;
+          }
+          closeAuth();
+          renderAuthArea();
+          showToast(member ? (authMode === 'signup' ? member.name + '님, 환영해요!' : member.name + '님, 반가워요') : '로그인했어요');
+        } catch (err) {
+          showAuthError(err && err.message ? err.message : '요청을 처리하지 못했어요.');
+        } finally {
+          authBusy = false;
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = authMode === 'signup' ? '가입하고 시작하기' : '로그인';
+        }
+      }
+
+      function signOut() {
+        const token = authSession && authSession.access_token;
+        clearSession();
+        renderAuthArea();
+        showToast('로그아웃했어요');
+        if (token) authRequest('/auth/v1/logout', null, token).catch(function () {});
+      }
+
+      authCloseBtn.addEventListener('click', closeAuth);
+      authCancelBtn.addEventListener('click', closeAuth);
+      authSubmitBtn.addEventListener('click', handleAuthSubmit);
+      authModal.addEventListener('click', function (e) { if (e.target === authModal) closeAuth(); });
+      authPwInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); handleAuthSubmit(); } });
+      authNameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); handleAuthSubmit(); } });
+
 
       // APK(로컬 파일)로 열었을 때도 공유 링크가 웹 주소로 나가도록 합니다.
       const SHARE_BASE_URL = location.protocol === 'file:'
@@ -419,7 +856,7 @@
           content: r.content,
           updates: Array.isArray(r.updates) ? r.updates : [],
           answered: Boolean(r.answered),
-          prayCount: Number(r.pray_count ?? r.prayCount ?? 0),
+          prayCount: Number(r.pray_count != null ? r.pray_count : (r.prayCount != null ? r.prayCount : 0)),
           createdAt: r.created_at || r.createdAt,
           updatedAt: r.updated_at || r.updatedAt
         };
@@ -830,6 +1267,32 @@
         }
       }
 
+      // 다른 사람이 올린 기도제목이 잠시 뒤에 자동으로 보이도록 조용히 다시 불러옵니다.
+      function canAutoSync() {
+        if (document.hidden) return false;
+        if (authModal.classList.contains('open')) return false;
+        if (newPrayerPanel.classList.contains('open')) return false;
+        if (newGroupPanel.classList.contains('open')) return false;
+        if (sharePanel.classList.contains('open')) return false;
+        if (titleEditBox.classList.contains('open')) return false;
+        if (deleteGroupConfirm.style.display === 'flex') return false;
+        if (Object.keys(activeCardMode).some(function (k) { return Boolean(activeCardMode[k]); })) return false;
+        const el = document.activeElement;
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return false;
+        return true;
+      }
+
+      function startAutoSync() {
+        if (!HAS_REMOTE) return;
+        setInterval(function () {
+          if (!canAutoSync()) return;
+          loadAllData().then(render).catch(function () {});
+        }, 15000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && canAutoSync()) syncAndRender();
+        });
+      }
+
       refreshBtn.addEventListener('click', async () => {
         await syncAndRender();
         showToast('최신 내용으로 새로고침했어요');
@@ -887,7 +1350,8 @@
         const opening = !newPrayerPanel.classList.contains('open');
         newPrayerPanel.classList.toggle('open', opening);
         if (opening) {
-          const savedName = localStorage.getItem('my_author_name') || '';
+          const member = currentMember();
+          const savedName = (member && member.name) ? member.name : (localStorage.getItem('my_author_name') || '');
           if (savedName && !newAuthorInput.value) newAuthorInput.value = savedName;
           renderNewCategories();
           newAuthorInput.focus();
@@ -958,7 +1422,15 @@
       });
 
       renderNewCategories();
+      renderAuthArea();
+      if (authSession) {
+        refreshIfNeeded().then(function () {
+          renderAuthArea();
+          if (currentMember()) syncMemberProfile();
+        });
+      }
       syncAndRender();
+      startAutoSync();
     })();
   </script>
 </body>
