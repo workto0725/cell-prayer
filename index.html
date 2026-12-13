@@ -313,6 +313,7 @@
     .pray-btn{border:none;background:var(--accent-soft);color:var(--accent);padding:9px 16px;}
     .tool-btn{border:none;border-radius:999px;padding:7px 11px;}
     .empty-state{border:none;border-radius:28px;box-shadow:var(--shadow);padding:36px 20px;}
+    .toast{bottom:calc(104px + env(safe-area-inset-bottom));z-index:100;background:#132a3a;color:#fff;}
     .bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 24px rgba(19,42,58,.08);display:flex;justify-content:space-around;padding:12px 8px calc(14px + env(safe-area-inset-bottom));z-index:50;}
     .bottom-nav button{background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:72px;}
     .bottom-nav button .nav-icon{font-size:22px;line-height:1;}
@@ -1535,7 +1536,21 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
         }
       });
 
-      document.getElementById('copyAllBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(sharePreviewText.value); showToast('기도제목을 복사했어요'); } catch(e){ showToast('복사에 실패했어요'); } });
+      document.getElementById('copyAllBtn').addEventListener('click', async () => {
+        const g = groupsCache.find((x) => x.id === currentGroupId) || groupsCache[0];
+        if (g) updateSharePanel(g.name, prayersCache.filter((x) => x.groupId === g.id));
+        const text = sharePreviewText.value;
+        let ok = false;
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          try { ok = document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+        }
+        showToast(ok ? '기도제목 전체를 복사했어요' : '복사에 실패했어요. 다시 눌러 주세요');
+      });
       copyShareTextBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(sharePreviewText.value);
