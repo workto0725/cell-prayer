@@ -1,6 +1,6 @@
 {
-  "name": "모임별 기도제목",
-  "short_name": "기도제목",
+  "name": "함께 기도",
+  "short_name": "함께 기도",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#faf7f2",
