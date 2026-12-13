@@ -330,6 +330,10 @@
     .prayer-card{padding:20px!important;}
     body{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
     @media (max-width:420px){.stat-item{font-size:12px}.stat-item strong{font-size:16px}}
+
+    .group-tab{max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .auth-bar{flex-wrap:wrap;}
+    .group-title{word-break:keep-all;}
 </style>
 </head>
 <body>
@@ -969,7 +973,7 @@
       async function loadAllData() {
         if (HAS_REMOTE) {
           if (joinedGroupIds.length === 0) {
-            groupsCache = [{ id: '__none__', name: '초대 링크로 들어오거나 새 모임을 만들어주세요', virtual: true }];
+            groupsCache = [{ id: '__none__', name: '모임 없음', virtual: true }];
             prayersCache = [];
             return;
           }
@@ -978,7 +982,7 @@
             sbFetch('prayer_groups?select=*&id=in.' + encodeURIComponent(inList) + '&order=created_at.asc'),
             sbFetch('prayers?select=*&group_id=in.' + encodeURIComponent(inList) + '&order=updated_at.desc')
           ]);
-          groupsCache = gRows.length > 0 ? gRows : [{ id: '__none__', name: '초대 링크로 들어오거나 새 모임을 만들어주세요', virtual: true }];
+          groupsCache = gRows.length > 0 ? gRows : [{ id: '__none__', name: '모임 없음', virtual: true }];
           prayersCache = pRows.map(normalizePrayer);
         } else {
           const groups = [];
