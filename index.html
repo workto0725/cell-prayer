@@ -334,7 +334,7 @@
     .group-tab{max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .auth-bar{flex-wrap:wrap;}
     .group-title{word-break:keep-all;}
-</style>
+.author-section-head{font-size:18px;font-weight:800;color:#132a3a;margin:18px 4px 4px;}</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1175,7 +1175,18 @@
           empty.appendChild(desc);
           cardsGrid.appendChild(empty);
         } else {
+          // 같은 사람 기도제목은 한 묶음으로 보여줍니다.
+          filtered = filtered.slice().sort((a, b) => a.author.localeCompare(b.author, 'ko') || new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+          let lastAuthor = null;
           filtered.forEach((item) => {
+            if (item.author !== lastAuthor) {
+              lastAuthor = item.author;
+              const h = document.createElement('div');
+              h.className = 'author-section-head';
+              const count = filtered.filter((x) => x.author === item.author).length;
+              h.textContent = '🙏 ' + item.author + ' 님의 기도제목 ' + count + '건';
+              cardsGrid.appendChild(h);
+            }
             const card = document.createElement('article');
             card.className = 'prayer-card' + (item.answered ? ' answered' : '');
 
