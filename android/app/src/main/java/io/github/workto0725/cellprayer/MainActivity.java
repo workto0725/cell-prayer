@@ -12,6 +12,12 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.pm.PackageManager;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
@@ -74,6 +80,7 @@ public class MainActivity extends Activity {
         st.setTextZoom(100);
         st.setMediaPlaybackRequiresUserGesture(true);
 
+        web.addJavascriptInterface(new NotifyBridge(), "AndroidNotify");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
@@ -95,6 +102,40 @@ public class MainActivity extends Activity {
             web.restoreState(state);
         } else {
             web.loadUrl(HOME);
+        }
+    }
+
+
+    public class NotifyBridge {
+        @JavascriptInterface
+        public void show(String title, String body) {
+            runOnUiThread(() -> {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    NotificationChannel ch = new NotificationChannel("prayer", "기도제목 알림", NotificationManager.IMPORTANCE_HIGH);
+                    nm.createNotificationChannel(ch);
+                }
+                Intent intent = new Intent(MainActivity.this, MainActivity.class);
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new android.app.Notification.Builder(MainActivity.this, "prayer")
+                    : new android.app.Notification.Builder(MainActivity.this);
+                b.setSmallIcon(android.R.drawable.ic_dialog_info)
+                 .setContentTitle(title).setContentText(body)
+                 .setStyle(new android.app.Notification.BigTextStyle().bigText(body))
+                 .setAutoCancel(true).setContentIntent(pi);
+                nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
+            });
+        }
+        @JavascriptInterface
+        public boolean requestPermission() {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1001);
+                return false;
+            }
+            return true;
         }
     }
 

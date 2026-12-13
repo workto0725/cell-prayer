@@ -1364,6 +1364,7 @@
       function notifyPrayerChange(title, body) {
         playNotifyChime();
         showToast(title);
+        if (window.AndroidNotify) { try { AndroidNotify.show(title, body); } catch (e) {} }
         if ('Notification' in window && Notification.permission === 'granted') {
           try { new Notification(title, { body: body }); } catch (e) {}
         }
@@ -1382,7 +1383,9 @@
         }
       }
       document.getElementById('notifyBtn').addEventListener('click', async function () {
+        if (notifyAudioCtx && notifyAudioCtx.state === 'suspended') notifyAudioCtx.resume();
         playNotifyChime();
+        if (window.AndroidNotify) { try { AndroidNotify.requestPermission(); AndroidNotify.show('🔔 함께 기도 알림이 켜졌어요', '새 기도제목이 올라오면 알려드릴게요'); } catch (e) {} }
         if ('Notification' in window && Notification.permission === 'default') {
           try { await Notification.requestPermission(); } catch (e) {}
         }
