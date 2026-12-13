@@ -348,6 +348,7 @@
         <h1 class="group-title" id="groupTitleText">함께 기도</h1>
         <button type="button" class="icon-btn" id="editGroupTitleBtn">이름 수정</button>
         <button type="button" class="icon-btn" id="refreshBtn">새로고침</button>
+        <button type="button" class="icon-btn" id="notifyBtn">🔔 알림 켜기</button>
         <button type="button" class="icon-btn danger" id="deleteGroupBtn" style="display:none;">모임 삭제</button>
       </div>
 
@@ -959,7 +960,7 @@
         }
       }
 
-      async function upsertPrayer(item, isNew) {
+      async function upsertPrayer(item, isNew) { window.__ownPrayerChangeAt = Date.now();
         if (HAS_REMOTE) {
           const payload = {
             id: item.id,
@@ -1312,6 +1313,7 @@
       async function syncAndRender() {
         try {
           await loadAllData();
+          prayerSnapshot = snapshotPrayers();
           render();
         } catch (err) {
           showToast('불러오기 오류: ' + err.message);
@@ -1332,6 +1334,62 @@
         if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return false;
         return true;
       }
+
+
+      // 새 기도제목·수정 알림
+      let prayerSnapshot = null;
+      let notifyAudioCtx = null;
+      function snapshotPrayers() {
+        const m = {};
+        prayersCache.forEach(function (p) { m[p.id] = (p.updatedAt || '') + '|' + p.content + '|' + JSON.stringify(p.updates || []); });
+        return m;
+      }
+      function playNotifyChime() {
+        const h = new Date().getHours();
+        if (h >= 23 || h < 8) return; // 밤에는 소리 없이
+        try {
+          notifyAudioCtx = notifyAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const t = notifyAudioCtx.currentTime;
+          [880, 1318].forEach(function (f, i) {
+            const o = notifyAudioCtx.createOscillator(), g = notifyAudioCtx.createGain();
+            o.frequency.value = f; o.type = 'sine';
+            g.gain.setValueAtTime(0.0001, t + i * 0.18);
+            g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.18 + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.18 + 0.5);
+            o.connect(g).connect(notifyAudioCtx.destination);
+            o.start(t + i * 0.18); o.stop(t + i * 0.18 + 0.55);
+          });
+        } catch (e) {}
+      }
+      function notifyPrayerChange(title, body) {
+        playNotifyChime();
+        showToast(title);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification(title, { body: body }); } catch (e) {}
+        }
+      }
+      async function checkPrayerChanges() {
+        if (!HAS_REMOTE) return;
+        const before = prayerSnapshot;
+        await loadAllData();
+        const after = snapshotPrayers();
+        prayerSnapshot = after;
+        if (!before) return;
+        if (window.__ownPrayerChangeAt && Date.now() - window.__ownPrayerChangeAt < 25000) return;
+        for (const p of prayersCache) {
+          if (!(p.id in before)) { notifyPrayerChange('🙏 새 기도제목이 올라왔어요', (p.author || '') + ' · ' + (p.content || '').slice(0, 60)); render(); return; }
+          if (before[p.id] !== after[p.id]) { notifyPrayerChange('🙏 기도제목이 수정됐어요', (p.author || '') + ' · ' + (p.content || '').slice(0, 60)); render(); return; }
+        }
+      }
+      document.getElementById('notifyBtn').addEventListener('click', async function () {
+        playNotifyChime();
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (e) {}
+        }
+        this.textContent = '🔔 알림 켜짐';
+        showToast('새 기도제목이 올라오면 알려드릴게요');
+      });
+      setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
 
       function startAutoSync() {
         if (!HAS_REMOTE) return;
