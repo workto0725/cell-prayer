@@ -1362,6 +1362,7 @@
         } catch (e) {}
       }
       function notifyPrayerChange(title, body) {
+        if (localStorage.getItem('prayerNotify') === 'off') return;
         playNotifyChime();
         showToast(title);
         if (window.AndroidNotify) { try { AndroidNotify.show(title, body); } catch (e) {} }
@@ -1382,17 +1383,29 @@
           if (before[p.id] !== after[p.id]) { notifyPrayerChange('🙏 기도제목이 수정됐어요', (p.author || '') + ' · ' + (p.content || '').slice(0, 60)); render(); return; }
         }
       }
-      document.getElementById('notifyBtn').addEventListener('click', async function () {
+      const notifyBtnEl = document.getElementById('notifyBtn');
+      function refreshNotifyBtn() {
+        notifyBtnEl.textContent = localStorage.getItem('prayerNotify') === 'off' ? '🔕 알림 꺼짐' : (localStorage.getItem('prayerNotify') === 'on' ? '🔔 알림 켜짐 · 끄려면 누르기' : '🔔 알림 켜기');
+      }
+      refreshNotifyBtn();
+      notifyBtnEl.addEventListener('click', async function () {
+        if (localStorage.getItem('prayerNotify') !== 'off' && this.textContent.indexOf('켜짐') > -1) {
+          localStorage.setItem('prayerNotify', 'off');
+          refreshNotifyBtn();
+          showToast('알림을 껐어요');
+          return;
+        }
+        localStorage.setItem('prayerNotify', 'on');
         if (notifyAudioCtx && notifyAudioCtx.state === 'suspended') notifyAudioCtx.resume();
         playNotifyChime();
         if (window.AndroidNotify) { try { AndroidNotify.requestPermission(); AndroidNotify.show('🔔 함께 기도 알림이 켜졌어요', '새 기도제목이 올라오면 알려드릴게요'); } catch (e) {} }
         if ('Notification' in window && Notification.permission === 'default') {
           try { await Notification.requestPermission(); } catch (e) {}
         }
-        this.textContent = '🔔 알림 켜짐';
+        this.textContent = '🔔 알림 켜짐 · 끄려면 누르기';
         showToast('새 기도제목이 올라오면 알려드릴게요');
       });
-      setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
+setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
 
       function startAutoSync() {
         if (!HAS_REMOTE) return;
