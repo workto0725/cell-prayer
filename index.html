@@ -538,6 +538,21 @@
       let authProvider = 'email';
       let authMode = 'login';
       let authSession = readStoredSession();
+      // 카카오 로그인에서 돌아온 경우 주소 해시의 세션을 저장합니다.
+      (function () {
+        if (location.hash && location.hash.indexOf('access_token=') > -1) {
+          const h = new URLSearchParams(location.hash.slice(1));
+          const at = h.get('access_token');
+          if (at) {
+            fetch(SUPABASE_URL + '/auth/v1/user', { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + at } })
+              .then((r) => r.json()).then((user) => {
+                rememberSession({ access_token: at, refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in') || 3600), user: user });
+                history.replaceState(null, '', location.pathname + location.search);
+                renderAuthArea(); syncMemberProfile();
+              }).catch(function () {});
+          }
+        }
+      })();
       let authBusy = false;
 
       function readStoredSession() {
@@ -706,6 +721,17 @@
           loginBtn.textContent = '로그인 · 회원가입';
           loginBtn.addEventListener('click', function () { openAuth('login'); });
           authArea.appendChild(loginBtn);
+          const kakaoBtn = document.createElement('button');
+          kakaoBtn.type = 'button';
+          kakaoBtn.className = 'btn-auth';
+          kakaoBtn.style.background = '#fee500';
+          kakaoBtn.style.color = '#191919';
+          kakaoBtn.textContent = '카카오 로그인';
+          kakaoBtn.addEventListener('click', function () {
+            const back = location.origin + location.pathname + location.search;
+            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=kakao&redirect_to=' + encodeURIComponent(back);
+          });
+          authArea.appendChild(kakaoBtn);
         }
       }
 
@@ -856,7 +882,20 @@
         : (location.origin + location.pathname);
 
       const urlParams = new URLSearchParams(location.search);
-      let currentGroupId = urlParams.get('group') || localStorage.getItem('last_group_id') || DEFAULT_GROUP_ID;
+      // 모임 비공개: 초대 링크(?group=)로 들어온 모임과 내가 만든 모임만 이 기기에 저장해 보여줍니다.
+      function loadJoinedGroups() {
+        try { const v = JSON.parse(localStorage.getItem('joined_group_ids') || 'null'); if (Array.isArray(v)) return v; } catch (e) {}
+        const last = localStorage.getItem('last_group_id');
+        return last ? [last] : [];
+      }
+      let joinedGroupIds = loadJoinedGroups();
+      const invitedGroupId = urlParams.get('group');
+      if (invitedGroupId && !joinedGroupIds.includes(invitedGroupId)) joinedGroupIds.push(invitedGroupId);
+      localStorage.setItem('joined_group_ids', JSON.stringify(joinedGroupIds));
+      function joinGroup(id) {
+        if (!joinedGroupIds.includes(id)) { joinedGroupIds.push(id); localStorage.setItem('joined_group_ids', JSON.stringify(joinedGroupIds)); }
+      }
+      let currentGroupId = invitedGroupId || localStorage.getItem('last_group_id') || joinedGroupIds[0] || '__none__';
       let currentFilter = 'ALL';
       let selectedNewCategory = '중보';
       let activeCardMode = {};
@@ -917,11 +956,17 @@
 
       async function loadAllData() {
         if (HAS_REMOTE) {
+          if (joinedGroupIds.length === 0) {
+            groupsCache = [{ id: '__none__', name: '초대 링크로 들어오거나 새 모임을 만들어주세요', virtual: true }];
+            prayersCache = [];
+            return;
+          }
+          const inList = '(' + joinedGroupIds.map((id) => '"' + String(id).replace(/"/g, '') + '"').join(',') + ')';
           const [gRows, pRows] = await Promise.all([
-            sbFetch('prayer_groups?select=*&order=created_at.asc'),
-            sbFetch('prayers?select=*&order=updated_at.desc')
+            sbFetch('prayer_groups?select=*&id=in.' + encodeURIComponent(inList) + '&order=created_at.asc'),
+            sbFetch('prayers?select=*&group_id=in.' + encodeURIComponent(inList) + '&order=updated_at.desc')
           ]);
-          groupsCache = gRows.length > 0 ? gRows : [{ id: DEFAULT_GROUP_ID, name: '함께 기도', created_at: new Date().toISOString() }];
+          groupsCache = gRows.length > 0 ? gRows : [{ id: '__none__', name: '초대 링크로 들어오거나 새 모임을 만들어주세요', virtual: true }];
           prayersCache = pRows.map(normalizePrayer);
         } else {
           const groups = [];
@@ -1434,7 +1479,8 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
       submitNewGroupBtn.addEventListener('click', async () => {
         const name = newGroupNameInput.value.trim();
         if (!name) return showToast('모임 이름을 적어 주세요');
-        const newGroup = { id: makeId(), name, createdAt: new Date().toISOString() };
+        const newGroup = { id: 'g_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : makeId() + makeId()), name, createdAt: new Date().toISOString() };
+        joinGroup(newGroup.id);
         await upsertGroup(newGroup, true);
         currentGroupId = newGroup.id;
         currentFilter = 'ALL';
