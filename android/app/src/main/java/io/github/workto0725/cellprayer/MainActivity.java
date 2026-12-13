@@ -22,7 +22,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 /**
- * 모임별 기도제목 - 로컬 에셋(android_asset)을 그대로 띄우는 얇은 WebView 래퍼.
+ * 함께 기도 - 로컬 에셋(android_asset)을 그대로 띄우는 얇은 WebView 래퍼.
  * 기도제목 데이터는 WebView의 localStorage에 저장되므로 domStorageEnabled가 꺼지면 안 됩니다.
  */
 public class MainActivity extends Activity {
@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
             + "})()", result -> {
             if ("\"exit\"".equals(result)) {
                 new AlertDialog.Builder(this)
-                    .setMessage("모임별 기도제목을 종료할까요?")
+                    .setMessage("함께 기도을 종료할까요?")
                     .setNegativeButton("취소", (dialog, which) -> {})
                     .setPositiveButton("종료", (dialog, which) -> finish())
                     .show();
