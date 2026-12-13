@@ -72,3 +72,10 @@ jobs:
             ${{ runner.temp }}/keystore.b64.txt
             ${{ runner.temp }}/keystore-password.txt
           if-no-files-found: ignore
+      - name: Upload AAB to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/bundle/release/*.aab cell-prayer-release.aab
+          gh release upload debug-latest cell-prayer-release.aab --clobber
