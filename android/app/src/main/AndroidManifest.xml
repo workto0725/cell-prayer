@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="모임별 기도제목"
+        android:label="함께 기도"
         android:usesCleartextTraffic="false"
         android:allowBackup="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
