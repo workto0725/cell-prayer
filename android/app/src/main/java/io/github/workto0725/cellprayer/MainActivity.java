@@ -32,7 +32,7 @@ import androidx.core.view.WindowInsetsCompat;
  * 기도제목 데이터는 WebView의 localStorage에 저장되므로 domStorageEnabled가 꺼지면 안 됩니다.
  */
 public class MainActivity extends Activity {
-    private static final String HOME = "file:///android_asset/index.html";
+    private static final String HOME = "https://workto0725.github.io/cell-prayer/";
     private static final String SITE_HOST = "workto0725.github.io";
     private static final String SITE_PATH = "/cell-prayer/";
 
@@ -156,8 +156,7 @@ public class MainActivity extends Activity {
             return;
         }
         Uri page = Uri.parse(web.getUrl() == null ? HOME : web.getUrl());
-        boolean homePage = "file".equals(page.getScheme()) && HOME.endsWith(
-            page.getPath() == null ? "/" : page.getPath());
+        boolean homePage = HOME.equals(web.getUrl()) || "file".equals(page.getScheme());
         if (!homePage && web.canGoBack()) {
             web.goBack();
             return;
