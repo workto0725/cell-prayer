@@ -50,6 +50,7 @@ jobs:
             echo "CELLPRAYER_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
             base64 -w0 "$RUNNER_TEMP/upload.jks" > "$RUNNER_TEMP/keystore.b64.txt"
             echo "$PW" > "$RUNNER_TEMP/keystore-password.txt"
+            keytool -export -rfc -keystore "$RUNNER_TEMP/upload.jks" -alias upload -storepass "$PW" -file "$RUNNER_TEMP/upload-cert.pem"
           fi
           echo "CELLPRAYER_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
           echo "CELLPRAYER_KEY_ALIAS=upload" >> "$GITHUB_ENV"
@@ -64,18 +65,11 @@ jobs:
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
       - name: Upload keystore backup artifact
-        if: hashFiles('/home/runner/work/**/keystore.b64.txt') != ''
         uses: actions/upload-artifact@v4
         with:
           name: cellprayer-keystore-backup
           path: |
             ${{ runner.temp }}/keystore.b64.txt
             ${{ runner.temp }}/keystore-password.txt
+            ${{ runner.temp }}/upload-cert.pem
           if-no-files-found: ignore
-      - name: Upload AAB to release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/bundle/release/*.aab cell-prayer-release.aab
-          gh release upload debug-latest cell-prayer-release.aab --clobber
