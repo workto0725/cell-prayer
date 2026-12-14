@@ -64,12 +64,35 @@ jobs:
           name: cellprayer-signed-aab
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
-      - name: Upload keystore backup artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cellprayer-keystore-backup
-          path: |
-            ${{ runner.temp }}/keystore.b64.txt
-            ${{ runner.temp }}/keystore-password.txt
-            ${{ runner.temp }}/upload-cert.pem
-          if-no-files-found: ignore
+      - name: Encrypt keystore backup
+        if: hashFiles('/tmp/nonexistent') == ''
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/keystore.b64.txt" ]; then
+            cat > "$RUNNER_TEMP/pub.pem" <<'PEM'
+            -----BEGIN PUBLIC KEY-----
+            MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvOQVsz7I3BT1sAO9djNf
+            adweszck/os528khqsWONVWpcZ/Dd/RMkH8iSIcVlwzERlRfPnCdsnpQ5PfuYtNH
+            s7p4t57LkTboNvnbnKkIp8dBcNyS9HZPtfZ6qy2HqvT0t6umd4udyNOQBWQFoaaP
+            0mXE94mIDzPSR8w6+Zlw4vjiN2yOcvIRFu7g2xKBQV9AQmu9Ddp2Aeo1AcJCPT6s
+            Leh+GomUM+82E62DRNP3WDlOJjdYqf9RBiIf2lOcjPaFdeL/q7JA7lcOP1y745uo
+            CzoOKRRpXqCCOaXSgS2nUObp30DeqZMcxf9JC9EDM6M7SYHg0d7ElzhjVdabSj5e
+            MwIDAQAB
+            -----END PUBLIC KEY-----
+            PEM
+            sed -i 's/^ *//' "$RUNNER_TEMP/pub.pem"
+            tar -czf "$RUNNER_TEMP/backup.tgz" -C "$RUNNER_TEMP" keystore.b64.txt keystore-password.txt upload-cert.pem
+            openssl rand -base64 32 > "$RUNNER_TEMP/aes.key"
+            openssl enc -aes-256-cbc -salt -pbkdf2 -in "$RUNNER_TEMP/backup.tgz" -out "$RUNNER_TEMP/backup.enc" -pass file:"$RUNNER_TEMP/aes.key"
+            openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/pub.pem" -pkeyopt rsa_padding_mode:oaep -in "$RUNNER_TEMP/aes.key" -out "$RUNNER_TEMP/aes.key.enc"
+            gh release upload debug-latest "$RUNNER_TEMP/backup.enc" "$RUNNER_TEMP/aes.key.enc" "$RUNNER_TEMP/upload-cert.pem" --clobber
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Upload AAB to release
+        shell: bash
+        run: |
+          cp android/app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/cell-prayer-release.aab"
+          gh release upload debug-latest "$RUNNER_TEMP/cell-prayer-release.aab" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
