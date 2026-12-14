@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
         st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         st.setSupportZoom(false);
         st.setTextZoom(100);
+        st.setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
         st.setMediaPlaybackRequiresUserGesture(true);
 
         web.addJavascriptInterface(new NotifyBridge(), "AndroidNotify");
@@ -101,7 +102,8 @@ public class MainActivity extends Activity {
         if (state != null) {
             web.restoreState(state);
         } else {
-            web.loadUrl(HOME);
+            web.clearCache(true);
+            web.loadUrl(HOME + "?v=" + System.currentTimeMillis());
         }
     }
 
