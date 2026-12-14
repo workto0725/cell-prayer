@@ -1650,7 +1650,9 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
       syncAndRender();
       startAutoSync();
     })();
-  </script>
+  
+document.getElementById('naverBtn')?.addEventListener('click',()=>{const back=location.origin+location.pathname+location.search;location.href='https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=bWMCTFkStGKn9zmIlXxV&redirect_uri='+encodeURIComponent('https://qygwpanfjchjhitennhe.supabase.co/functions/v1/naver-auth')+'&state='+encodeURIComponent(back);});
+</script>
 
   <nav class="bottom-nav" aria-label="하단 메뉴">
     <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span class="nav-icon">⌂</span>우리모임</button>
