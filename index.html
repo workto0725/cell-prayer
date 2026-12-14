@@ -1206,6 +1206,21 @@
         else if (currentFilter !== 'ALL') filtered = prayers.filter((p) => p.author === currentFilter);
 
         cardsGrid.textContent = '';
+        if (currentFilter === 'ALL' && prayers.length) {
+          const sum = document.createElement('section');
+          sum.style.cssText='background:#132a3a;color:#fff;border-radius:24px;padding:20px;margin-bottom:16px';
+          const h=document.createElement('div'); h.textContent='종합 기도제목'; h.style.cssText='font-size:20px;font-weight:800;margin-bottom:4px'; sum.appendChild(h);
+          const sub=document.createElement('div'); sub.textContent=authors.length+'명 · 기도제목 '+prayers.length+'건 · 응답 감사 '+answeredCount+'건'; sub.style.cssText='opacity:.75;font-size:14px;margin-bottom:14px'; sum.appendChild(sub);
+          authors.forEach(a=>{
+            const mine=prayers.filter(p=>p.author===a);
+            const row=document.createElement('button'); row.type='button';
+            row.style.cssText='display:block;width:100%;text-align:left;background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-family:inherit;cursor:pointer';
+            row.textContent=a+' · '+mine.length+'건 — '+mine.map(p=>p.content).join(' / ');
+            row.addEventListener('click',()=>{currentFilter=a;render();window.scrollTo({top:0,behavior:'smooth'});});
+            sum.appendChild(row);
+          });
+          cardsGrid.appendChild(sum);
+        }
         if (filtered.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'empty-state';
