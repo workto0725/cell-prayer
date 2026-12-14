@@ -749,7 +749,7 @@
           kakaoBtn.textContent = '카카오 로그인';
           kakaoBtn.addEventListener('click', function () {
             const back = location.origin + location.pathname + location.search;
-            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=kakao&redirect_to=' + encodeURIComponent(back);
+            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=kakao&scopes=profile_nickname&redirect_to=' + encodeURIComponent(back);
           });
           authArea.appendChild(kakaoBtn);
         }
