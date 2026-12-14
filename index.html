@@ -752,6 +752,15 @@
             location.href = SUPABASE_URL + '/auth/v1/authorize?provider=kakao&scopes=profile_nickname&redirect_to=' + encodeURIComponent(back);
           });
           authArea.appendChild(kakaoBtn);
+          const naverBtn = document.createElement('button');
+          naverBtn.type = 'button'; naverBtn.className = 'btn-auth';
+          naverBtn.style.background = '#03c75a'; naverBtn.style.color = '#fff';
+          naverBtn.textContent = '네이버 로그인';
+          naverBtn.addEventListener('click', function () {
+            const back = location.origin + location.pathname + location.search;
+            location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=bWMCTFkStGKn9zmIlXxV&redirect_uri=' + encodeURIComponent('https://qygwpanfjchjhitennhe.supabase.co/functions/v1/naver-auth') + '&state=' + encodeURIComponent(back);
+          });
+          authArea.appendChild(naverBtn);
         }
       }
 
