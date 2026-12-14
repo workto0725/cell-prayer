@@ -755,7 +755,7 @@
           const loginBtn = document.createElement('button');
           loginBtn.type = 'button';
           loginBtn.className = 'btn-auth primary';
-          loginBtn.textContent = '로그인 · 회원가입';
+          loginBtn.textContent = '이메일 로그인 · 가입';
           loginBtn.addEventListener('click', function () { openAuth('login'); });
           authArea.appendChild(loginBtn);
           const kakaoBtn = document.createElement('button');
@@ -778,6 +778,15 @@
             location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=bWMCTFkStGKn9zmIlXxV&redirect_uri=' + encodeURIComponent('https://qygwpanfjchjhitennhe.supabase.co/functions/v1/naver-auth') + '&state=' + encodeURIComponent(back);
           });
           authArea.appendChild(naverBtn);
+          const googleBtn = document.createElement('button');
+          googleBtn.type = 'button'; googleBtn.className = 'btn-auth';
+          googleBtn.style.background = '#fff'; googleBtn.style.color = '#1f1f1f'; googleBtn.style.border = '1px solid #dadce0';
+          googleBtn.textContent = '구글 로그인';
+          googleBtn.addEventListener('click', function () {
+            const back = location.origin + location.pathname + location.search;
+            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(back);
+          });
+          authArea.appendChild(googleBtn);
         }
       }
 
