@@ -1518,9 +1518,8 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
         });
       }
 
-      refreshBtn.addEventListener('click', async () => {
-        await syncAndRender();
-        showToast('최신 내용으로 새로고침했어요');
+      refreshBtn.addEventListener('click', () => {
+        const u = new URL(location.href); u.searchParams.set('_r', Date.now()); location.replace(u.toString());
       });
 
       toggleNewGroupBtn.addEventListener('click', () => {
