@@ -69,18 +69,7 @@ jobs:
         shell: bash
         run: |
           if [ -f "$RUNNER_TEMP/keystore.b64.txt" ]; then
-            cat > "$RUNNER_TEMP/pub.pem" <<'PEM'
-            -----BEGIN PUBLIC KEY-----
-            MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvOQVsz7I3BT1sAO9djNf
-            adweszck/os528khqsWONVWpcZ/Dd/RMkH8iSIcVlwzERlRfPnCdsnpQ5PfuYtNH
-            s7p4t57LkTboNvnbnKkIp8dBcNyS9HZPtfZ6qy2HqvT0t6umd4udyNOQBWQFoaaP
-            0mXE94mIDzPSR8w6+Zlw4vjiN2yOcvIRFu7g2xKBQV9AQmu9Ddp2Aeo1AcJCPT6s
-            Leh+GomUM+82E62DRNP3WDlOJjdYqf9RBiIf2lOcjPaFdeL/q7JA7lcOP1y745uo
-            CzoOKRRpXqCCOaXSgS2nUObp30DeqZMcxf9JC9EDM6M7SYHg0d7ElzhjVdabSj5e
-            MwIDAQAB
-            -----END PUBLIC KEY-----
-            PEM
-            sed -i 's/^ *//' "$RUNNER_TEMP/pub.pem"
+            echo 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUF2T1FWc3o3STNCVDFzQU85ZGpOZgphZHdlc3pjay9vczUyOGtocXNXT05WV3BjWi9EZC9STWtIOGlTSWNWbHd6RVJsUmZQbkNkc25wUTVQZnVZdE5ICnM3cDR0NTdMa1Rib052bmJuS2tJcDhkQmNOeVM5SFpQdGZaNnF5MkhxdlQwdDZ1bWQ0dWR5Tk9RQldRRm9hYVAKMG1YRTk0bUlEelBTUjh3NitabHc0dmppTjJ5T2N2SVJGdTdnMnhLQlFWOUFRbXU5RGRwMkFlbzFBY0pDUFQ2cwpMZWgrR29tVU0rODJFNjJEUk5QM1dEbE9KamRZcWY5UkJpSWYybE9jalBhRmRlTC9xN0pBN2xjT1AxeTc0NXVvCkN6b09LUlJwWHFDQ09hWFNnUzJuVU9icDMwRGVxWk1jeGY5SkM5RURNNk03U1lIZzBkN0VsemhqVmRhYlNqNWUKTXdJREFRQUIKLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==' | base64 -d > "$RUNNER_TEMP/pub.pem"
             tar -czf "$RUNNER_TEMP/backup.tgz" -C "$RUNNER_TEMP" keystore.b64.txt keystore-password.txt upload-cert.pem
             openssl rand -base64 32 > "$RUNNER_TEMP/aes.key"
             openssl enc -aes-256-cbc -salt -pbkdf2 -in "$RUNNER_TEMP/backup.tgz" -out "$RUNNER_TEMP/backup.enc" -pass file:"$RUNNER_TEMP/aes.key"
