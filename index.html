@@ -475,6 +475,7 @@
         <button type="button" class="btn-sm primary" id="authSubmitBtn" style="flex:1;">로그인</button>
       </div>
       <p class="auth-switch" id="authSwitchRow"></p>
+      <div id="socialLoginBox" style="display:grid;gap:8px;margin-top:16px;"></div>
     </div>
   </div>
 
@@ -758,35 +759,6 @@
           loginBtn.textContent = '이메일 로그인 · 가입';
           loginBtn.addEventListener('click', function () { openAuth('login'); });
           authArea.appendChild(loginBtn);
-          const kakaoBtn = document.createElement('button');
-          kakaoBtn.type = 'button';
-          kakaoBtn.className = 'btn-auth';
-          kakaoBtn.style.background = '#fee500';
-          kakaoBtn.style.color = '#191919';
-          kakaoBtn.textContent = '카카오 로그인';
-          kakaoBtn.addEventListener('click', function () {
-            const back = location.origin + location.pathname + location.search;
-            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=kakao&scopes=profile_nickname&redirect_to=' + encodeURIComponent(back);
-          });
-          authArea.appendChild(kakaoBtn);
-          const naverBtn = document.createElement('button');
-          naverBtn.type = 'button'; naverBtn.className = 'btn-auth';
-          naverBtn.style.background = '#03c75a'; naverBtn.style.color = '#fff';
-          naverBtn.textContent = '네이버 로그인';
-          naverBtn.addEventListener('click', function () {
-            const back = location.origin + location.pathname + location.search;
-            location.href = 'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=bWMCTFkStGKn9zmIlXxV&redirect_uri=' + encodeURIComponent('https://qygwpanfjchjhitennhe.supabase.co/functions/v1/naver-auth') + '&state=' + encodeURIComponent(back);
-          });
-          authArea.appendChild(naverBtn);
-          const googleBtn = document.createElement('button');
-          googleBtn.type = 'button'; googleBtn.className = 'btn-auth';
-          googleBtn.style.background = '#fff'; googleBtn.style.color = '#1f1f1f'; googleBtn.style.border = '1px solid #dadce0';
-          googleBtn.textContent = '구글 로그인';
-          googleBtn.addEventListener('click', function () {
-            const back = location.origin + location.pathname + location.search;
-            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(back);
-          });
-          authArea.appendChild(googleBtn);
         }
       }
 
@@ -836,6 +808,20 @@
           showAuthError('');
           renderAuthModal();
           authIdInput.focus();
+        });
+        const socialBox = document.getElementById('socialLoginBox');
+        socialBox.textContent = '';
+        const divider = document.createElement('div');
+        divider.textContent = '또는 간편 로그인';
+        divider.style.cssText = 'text-align:center;color:#8a94a6;font-size:13px;margin:4px 0';
+        socialBox.appendChild(divider);
+        [['카카오 로그인','#fee500','#191919',function(){const back=location.origin+location.pathname+location.search;location.href=SUPABASE_URL+'/auth/v1/authorize?provider=kakao&scopes=profile_nickname&redirect_to='+encodeURIComponent(back);}],
+         ['네이버 로그인','#03c75a','#fff',function(){const back=location.origin+location.pathname+location.search;location.href='https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=bWMCTFkStGKn9zmIlXxV&redirect_uri='+encodeURIComponent('https://qygwpanfjchjhitennhe.supabase.co/functions/v1/naver-auth')+'&state='+encodeURIComponent(back);}],
+         ['구글 로그인','#fff','#1f1f1f',function(){const back=location.origin+location.pathname+location.search;location.href=SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(back);}]
+        ].forEach(function(item){
+          const b=document.createElement('button'); b.type='button'; b.textContent=item[0];
+          b.style.cssText='min-height:48px;border-radius:14px;border:1px solid #dadce0;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;background:'+item[1]+';color:'+item[2];
+          b.addEventListener('click',item[3]); socialBox.appendChild(b);
         });
         authSwitchRow.appendChild(ask);
         authSwitchRow.appendChild(toggle);
