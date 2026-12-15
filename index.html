@@ -729,9 +729,8 @@
           rememberSession(data);
           return authSession;
         } catch (e) {
-          clearSession();
-          renderAuthArea();
-          return null;
+          // 네트워크 일시 오류로는 로그아웃시키지 않음
+          return authSession;
         }
       }
 
@@ -1706,13 +1705,14 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
 
       renderNewCategories();
       renderAuthArea();
-      if (authSession) {
-        refreshIfNeeded().then(function () {
+      (async function () {
+        if (authSession) {
+          await refreshIfNeeded();
           renderAuthArea();
           if (currentMember()) syncMemberProfile();
-        });
-      }
-      syncAndRender();
+        }
+        syncAndRender();
+      })();
       startAutoSync();
     })();
   
