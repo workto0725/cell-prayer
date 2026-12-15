@@ -90,6 +90,11 @@ public class MainActivity extends Activity {
                 if (scheme.equals("file") || scheme.equals("about") || scheme.equals("data")) return false;
                 if (scheme.equals("https") && SITE_HOST.equalsIgnoreCase(u.getHost())
                         && u.getPath() != null && u.getPath().startsWith(SITE_PATH)) return false;
+                // 로그인(카카오·네이버·구글·Supabase)은 앱 안에서 진행해야 세션이 앱에 남음
+                String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
+                if (scheme.equals("https") && (host.endsWith(".supabase.co")
+                        || host.equals("kauth.kakao.com") || host.equals("accounts.kakao.com")
+                        || host.equals("nid.naver.com") || host.equals("accounts.google.com"))) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, u));
                 } catch (Exception e) {
