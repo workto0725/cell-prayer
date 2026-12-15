@@ -406,6 +406,7 @@
 
       <div class="stats-row" id="statsRow"></div>
 
+      <div id="modeToggle" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;"></div>
       <div class="header-actions">
         <button type="button" class="btn-primary" id="toggleNewFormBtn">+기도제목</button>
         <button type="button" class="btn-secondary" id="copyLinkBtn">링크 공유</button>
@@ -938,6 +939,7 @@
       }
       let currentGroupId = invitedGroupId || localStorage.getItem('last_group_id') || joinedGroupIds[0] || '__none__';
       let currentFilter = 'ALL';
+      let currentMode = 'prayer';
       let selectedNewCategory = '중보';
       let activeCardMode = {};
       let groupsCache = [];
@@ -1155,8 +1157,18 @@
         groupTitleText.textContent = activeGroup.name;
         deleteGroupBtn.style.display = groupsCache.length > 1 ? 'inline-flex' : 'none';
 
+        const modeToggle = document.getElementById('modeToggle');
+        if (modeToggle) { modeToggle.textContent='';
+          [['prayer','기도제목'],['life','근황']].forEach(([k,label])=>{
+            const b=document.createElement('button'); b.type='button'; b.textContent=label;
+            b.style.cssText='min-height:48px;border-radius:14px;border:0;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;'+(currentMode===k?'background:#132a3a;color:#fff':'background:#fff;color:#5b6b7c');
+            b.addEventListener('click',()=>{currentMode=k;currentFilter='ALL';render();});
+            modeToggle.appendChild(b);
+          });
+        }
+        document.getElementById('toggleNewFormBtn').textContent = currentMode==='life' ? '+근황' : '+기도제목';
         const prayers = prayersCache
-          .filter((p) => p.groupId === activeGroup.id)
+          .filter((p) => p.groupId === activeGroup.id && (currentMode==='life' ? p.category==='근황' : p.category!=='근황'))
           .sort((a, b) => {
             if (a.answered !== b.answered) return a.answered ? 1 : -1;
             return new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0);
@@ -1198,7 +1210,7 @@
             b.addEventListener('click',()=>{currentFilter=t.key;render();window.scrollTo({top:0,behavior:'smooth'});});
             personNav.appendChild(b);
           });
-          const add=document.createElement('button'); add.type='button'; add.textContent='+기도제목';
+          const add=document.createElement('button'); add.type='button'; add.textContent=currentMode==='life'?'+근황':'+기도제목';
           add.addEventListener('click',()=>document.getElementById('toggleNewFormBtn').click());
           personNav.appendChild(add);
         }
@@ -1207,7 +1219,7 @@
         else if (currentFilter !== 'ALL') filtered = prayers.filter((p) => p.author === currentFilter);
 
         cardsGrid.textContent = '';
-        if (currentFilter === 'ALL' && prayers.length) {
+        if (currentMode==='prayer' && currentFilter === 'ALL' && prayers.length) {
           const sum = document.createElement('section');
           sum.style.cssText='background:#132a3a;color:#fff;border-radius:24px;padding:20px;margin-bottom:16px';
           const h=document.createElement('div'); h.textContent='종합 기도제목'; h.style.cssText='font-size:20px;font-weight:800;margin-bottom:4px'; sum.appendChild(h);
@@ -1625,7 +1637,7 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
           id: makeId(),
           groupId: currentGroupId,
           author,
-          category: selectedNewCategory,
+          category: currentMode==='life' ? '근황' : selectedNewCategory,
           content,
           updates: [],
           answered: false,
@@ -1635,7 +1647,7 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
         }, true);
         newContentInput.value = '';
         newPrayerPanel.classList.remove('open');
-        showToast('기도제목을 올렸어요');
+        showToast(currentMode==='life' ? '근황을 올렸어요' : '기도제목을 올렸어요');
         await syncAndRender();
       });
 
