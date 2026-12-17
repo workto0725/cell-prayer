@@ -1016,7 +1016,7 @@
       async function loadAllData() {
         if (HAS_REMOTE) {
           if (!authSession || !authSession.user) {
-            groupsCache = [{ id: '__none__', name: '로그인해주세요', virtual: true }];
+            groupsCache = [{ id: '__none__', name: '모임 없음', virtual: true }];
             prayersCache = [];
             return;
           }
