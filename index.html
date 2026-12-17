@@ -1427,9 +1427,11 @@
             foot.className = 'card-foot';
             const prayBtn = document.createElement('button');
             prayBtn.type = 'button'; prayBtn.className = 'pray-btn';
-            prayBtn.textContent = '🙏 함께 기도 ' + item.prayCount;
+            const liked = localStorage.getItem('prayed_' + item.id) === '1'; prayBtn.textContent = (liked ? '❤️' : '🤍') + ' 🙏 ' + item.prayCount;
             prayBtn.addEventListener('click', async () => {
-              item.prayCount += 1;
+              const was = localStorage.getItem('prayed_' + item.id) === '1';
+              if (was) { item.prayCount = Math.max(0, item.prayCount - 1); localStorage.removeItem('prayed_' + item.id); }
+              else { item.prayCount += 1; localStorage.setItem('prayed_' + item.id, '1'); }
               await upsertPrayer(item, false);
               showToast(item.author + '님을 위해 함께 기도했어요');
               await syncAndRender();
