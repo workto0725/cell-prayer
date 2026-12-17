@@ -403,7 +403,7 @@
         <h1 class="group-title" id="groupTitleText" style="display:none">함께 기도</h1>
         <button type="button" class="icon-btn" id="editGroupTitleBtn">이름 수정</button>
         <button type="button" class="icon-btn" id="refreshBtn">새로고침</button>
-        <button type="button" class="icon-btn" id="notifyBtn">🔔 알림 켜기</button>
+        <button type="button" class="icon-btn" id="notifyBtn">🔕</button>
         <button type="button" class="icon-btn danger" id="deleteGroupBtn" style="display:none;">모임 삭제</button>
       </div>
 
@@ -1544,7 +1544,7 @@
       }
       const notifyBtnEl = document.getElementById('notifyBtn');
       function refreshNotifyBtn() {
-        notifyBtnEl.textContent = localStorage.getItem('prayerNotify') === 'off' ? '🔕 알림 꺼짐' : (localStorage.getItem('prayerNotify') === 'on' ? '🔔 알림 켜짐 · 끄려면 누르기' : '🔔 알림 켜기');
+        notifyBtnEl.textContent = localStorage.getItem('prayerNotify') === 'on' ? '🔔' : '🔕';
       }
       refreshNotifyBtn();
       notifyBtnEl.addEventListener('click', async function () {
