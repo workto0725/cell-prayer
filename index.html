@@ -1427,7 +1427,7 @@
             foot.className = 'card-foot';
             const prayBtn = document.createElement('button');
             prayBtn.type = 'button'; prayBtn.className = 'pray-btn';
-            const liked = localStorage.getItem('prayed_' + item.id) === '1'; prayBtn.textContent = (liked ? '❤️' : '🤍') + ' 🙏 ' + item.prayCount;
+            const liked = localStorage.getItem('prayed_' + item.id) === '1'; prayBtn.innerHTML = '<span style="font-size:13px;opacity:' + (liked ? '1' : '0.35') + '">🙏</span> ' + item.prayCount;
             prayBtn.addEventListener('click', async () => {
               const was = localStorage.getItem('prayed_' + item.id) === '1';
               if (was) { item.prayCount = Math.max(0, item.prayCount - 1); localStorage.removeItem('prayed_' + item.id); }
