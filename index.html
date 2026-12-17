@@ -1036,7 +1036,7 @@
       async function upsertGroup(group, isNew) {
         if (HAS_REMOTE) {
           if (isNew) {
-            await sbFetch('prayer_groups', { method: 'POST', body: JSON.stringify({ id: group.id, name: group.name }) });
+            await sbFetch('prayer_groups', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ id: group.id, name: group.name }) });
           } else {
             await sbFetch('prayer_groups?id=eq.' + encodeURIComponent(group.id), { method: 'PATCH', body: JSON.stringify({ name: group.name }) });
           }
