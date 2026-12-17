@@ -1568,7 +1568,7 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
         newPrayerPanel.classList.remove('open'); sharePanel.classList.remove('open');
         const opening = !newGroupPanel.classList.contains('open');
         newGroupPanel.classList.toggle('open', opening);
-        if (opening) { newGroupNameInput.value = ''; newGroupNameInput.focus(); }
+        if (opening) { newGroupNameInput.value = ''; setTimeout(() => newGroupNameInput.focus(), 300); }
       });
       cancelNewGroupBtn.addEventListener('click', () => newGroupPanel.classList.remove('open'));
       submitNewGroupBtn.addEventListener('click', async () => {
