@@ -348,7 +348,7 @@
     .auth-bar{gap:6px;padding:10px 0}
     .btn-auth{min-height:36px;padding:7px 12px;font-size:13px}
     .group-title{font-size:26px;margin:6px 0 2px}
-    #editGroupTitleBtn,#deleteGroupBtn{display:none!important}
+    
     .icon-btn{min-height:34px;padding:6px 10px;font-size:13px;background:transparent;box-shadow:none;color:#8a94a6}
     .header-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
     #toggleNewFormBtn{grid-column:1/-1;min-height:56px;font-size:18px;border-radius:16px}
@@ -372,7 +372,7 @@
       <h2 class="panel-title">새 모임 추가</h2>
       <div class="field" style="margin-bottom:0;">
         <label for="newGroupNameInput">모임 이름</label>
-        <input type="text" class="input" id="newGroupNameInput" maxlength="30" placeholder="예: 청년부 3셀, 가족 기도방, 중보팀" />
+        <input type="text" class="input" id="newGroupNameInput" maxlength="30" autocomplete="off" style="font-size:16px" placeholder="예: 청년부 3셀, 가족 기도방, 중보팀" />
       </div>
       <div class="form-actions">
         <button type="button" class="btn-sm" id="cancelNewGroupBtn">닫기</button>
