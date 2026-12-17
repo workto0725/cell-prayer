@@ -366,6 +366,7 @@
     <div class="group-bar-wrap">
       <div class="group-tabs" id="groupTabs"></div>
       <button type="button" class="add-group-btn" id="toggleNewGroupBtn">+ 새 모임</button>
+      <button type="button" class="add-group-btn" id="toggleJoinGroupBtn">방 참여</button>
     </div>
 
     <section class="panel" id="newGroupPanel" aria-label="새 모임 만들기">
@@ -374,9 +375,25 @@
         <label for="newGroupNameInput">모임 이름</label>
         <input type="text" class="input" id="newGroupNameInput" maxlength="30" autocomplete="off" style="font-size:16px" placeholder="예: 청년부 3셀, 가족 기도방, 중보팀" />
       </div>
+      <div class="field" style="margin-top:10px;">
+        <label for="newGroupPwInput">방 비밀번호</label>
+        <input type="text" class="input" id="newGroupPwInput" maxlength="30" autocomplete="off" style="font-size:16px" placeholder="다른 사람이 들어올 때 쓸 비밀번호" />
+      </div>
       <div class="form-actions">
         <button type="button" class="btn-sm" id="cancelNewGroupBtn">닫기</button>
         <button type="button" class="btn-sm primary" id="submitNewGroupBtn">만들기</button>
+      </div>
+    </section>
+
+    <section class="panel" id="joinGroupPanel" aria-label="방 참여">
+      <h2 class="panel-title">방 참여</h2>
+      <div class="field"><label for="joinGroupNameInput">방 이름</label>
+      <input type="text" class="input" id="joinGroupNameInput" maxlength="30" autocomplete="off" style="font-size:16px" /></div>
+      <div class="field"><label for="joinGroupPwInput">비밀번호</label>
+      <input type="text" class="input" id="joinGroupPwInput" maxlength="30" autocomplete="off" style="font-size:16px" /></div>
+      <div class="form-actions">
+        <button type="button" class="btn-sm" id="cancelJoinGroupBtn">닫기</button>
+        <button type="button" class="btn-sm primary" id="submitJoinGroupBtn">참여하기</button>
       </div>
     </section>
 
@@ -1036,7 +1053,7 @@
       async function upsertGroup(group, isNew) {
         if (HAS_REMOTE) {
           if (isNew) {
-            await sbFetch('prayer_groups', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ id: group.id, name: group.name }) });
+            await sbFetch('prayer_groups', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ id: group.id, name: group.name, password_hash: group.passwordHash || null }) });
           } else {
             await sbFetch('prayer_groups?id=eq.' + encodeURIComponent(group.id), { method: 'PATCH', body: JSON.stringify({ name: group.name }) });
           }
@@ -1571,10 +1588,36 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
         if (opening) { newGroupNameInput.value = ''; setTimeout(() => newGroupNameInput.focus(), 300); }
       });
       cancelNewGroupBtn.addEventListener('click', () => newGroupPanel.classList.remove('open'));
+      document.getElementById('toggleJoinGroupBtn').addEventListener('click', () => {
+        document.getElementById('joinGroupPanel').classList.toggle('open');
+      });
+      document.getElementById('cancelJoinGroupBtn').addEventListener('click', () => document.getElementById('joinGroupPanel').classList.remove('open'));
+      document.getElementById('submitJoinGroupBtn').addEventListener('click', async () => {
+        const name = document.getElementById('joinGroupNameInput').value.trim();
+        const pw = document.getElementById('joinGroupPwInput').value.trim();
+        if (!name || !pw) return showToast('방 이름과 비밀번호를 적어 주세요');
+        try {
+          await refreshIfNeeded();
+          const rows = await sbFetch('rpc/join_group_by_name', { method: 'POST', body: JSON.stringify({ gname: name, phash: await sha256(pw) }) });
+          const gid = rows && rows[0] && rows[0].group_id;
+          if (!gid) return showToast('방 이름이나 비밀번호가 맞지 않아요');
+          joinGroup(gid); currentGroupId = gid;
+          document.getElementById('joinGroupPanel').classList.remove('open');
+          showToast(name + ' 방에 참여했어요');
+          await syncAndRender();
+        } catch (e) { showToast('참여하지 못했어요'); }
+      });
+      async function sha256(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
       submitNewGroupBtn.addEventListener('click', async () => {
         const name = newGroupNameInput.value.trim();
+        const pw = document.getElementById('newGroupPwInput').value.trim();
+        if (!pw) return showToast('방 비밀번호를 정해 주세요');
+        const pwHash = await sha256(pw);
         if (!name) return showToast('모임 이름을 적어 주세요');
-        const newGroup = { id: 'g_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : makeId() + makeId()), name, createdAt: new Date().toISOString() };
+        const newGroup = { id: 'g_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : makeId() + makeId()), name, passwordHash: pwHash, createdAt: new Date().toISOString() };
         joinGroup(newGroup.id);
         try {
           await refreshIfNeeded();
