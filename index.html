@@ -1577,9 +1577,10 @@ setInterval(function () { checkPrayerChanges().catch(function () {}); }, 20000);
         const newGroup = { id: 'g_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : makeId() + makeId()), name, createdAt: new Date().toISOString() };
         joinGroup(newGroup.id);
         try {
-          await sbFetch('rpc/join_group', { method: 'POST', body: JSON.stringify({ gid: newGroup.id }) });
+          await refreshIfNeeded();
           await upsertGroup(newGroup, true);
-        } catch (e) { return showToast('모임을 만들지 못했어요. 로그인 상태를 확인해 주세요'); }
+          await sbFetch('rpc/join_group', { method: 'POST', body: JSON.stringify({ gid: newGroup.id }) });
+        } catch (e) { return showToast('모임을 만들지 못했어요 (' + (e && e.message || '') + ')'); }
         currentGroupId = newGroup.id;
         currentFilter = 'ALL';
         newGroupPanel.classList.remove('open');
